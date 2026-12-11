@@ -584,6 +584,22 @@
       keypadGrid.classList.remove('locked');
     }
 
+    function copyTextFallback(text, btnEl, doneLabel) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = doneLabel;
+        setTimeout(() => { btnEl.textContent = prev; }, 1600);
+      }
+    }
+
     function checkPrerequisites() {
       const isLocal = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
       const isHttps = (window.location.protocol === 'https:');
@@ -592,7 +608,17 @@
         if (window.location.protocol === 'file:') {
           noticeBanner.innerHTML = '⚠️ <strong>Opened as file://</strong> — Launch via <code>START_FPV.bat</code> (<code>http://localhost:8080</code>) to enable Web Bluetooth.';
         } else if (!isHttps && !isLocal) {
-          noticeBanner.innerHTML = '⚠️ <strong>Chrome blocks BLE on HTTP IP by default.</strong> Open <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code>, add <code>http://' + window.location.hostname + '</code>, set <b>Enabled</b>, and relaunch Chrome (or use <b>Bluefy</b> on iPhone / <code>START_FPV.bat</code> on PC).';
+          const originUrl = 'http://' + window.location.hostname;
+          const flagUrl = 'chrome://flags/#unsafely-treat-insecure-origin-as-secure';
+          noticeBanner.innerHTML =
+            '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.55rem;">' +
+            '<span>⚠️ <strong>Enable BLE in Chrome (1-time):</strong></span>' +
+            '<button id="copyFlagBtn" class="btn" style="padding:0.28rem 0.65rem;font-size:0.76rem;border-color:#f59e0b;color:#fde68a;" type="button">1. Copy chrome://flags URL</button>' +
+            '<button id="copyOriginBtn" class="btn" style="padding:0.28rem 0.65rem;font-size:0.76rem;border-color:#00f0ff;color:#67e8f9;" type="button">2. Copy ' + originUrl + '</button>' +
+            '<span style="font-size:0.76rem;color:#cbd5e1;">Paste URL in a new tab → paste IP → Enabled → Relaunch (or use <b>Bluefy</b> on iPhone)</span>' +
+            '</div>';
+          document.getElementById('copyFlagBtn').addEventListener('click', (e) => copyTextFallback(flagUrl, e.target, '✓ Copied! Paste in new tab'));
+          document.getElementById('copyOriginBtn').addEventListener('click', (e) => copyTextFallback(originUrl, e.target, '✓ Copied ' + originUrl));
         } else {
           noticeBanner.innerHTML = '⚠️ <strong>Web Bluetooth not supported</strong> in this browser. Use Chrome/Edge (PC/Android) or <b>Bluefy</b> (iPhone).';
         }
