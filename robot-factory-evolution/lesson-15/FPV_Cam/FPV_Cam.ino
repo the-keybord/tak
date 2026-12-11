@@ -80,8 +80,8 @@ static esp_err_t stream_handler(httpd_req_t *req) {
     esp_camera_fb_return(fb);
     if (res != ESP_OK) break;
 
-    // ~12 FPS cap keeps 2.4 GHz airtime clean for 16 robots + BLE
-    delay(75);
+    // ~25-30 FPS low-latency stream (small HQVGA frames keep 2.4 GHz clean)
+    delay(25);
   }
   return res;
 }
@@ -170,10 +170,10 @@ void setup() {
   config.xclk_freq_hz = 20000000;
   config.pixel_format = PIXFORMAT_JPEG;
 
-  // Classroom-optimized QVGA (320x240) for low-latency 16-robot streaming
-  config.frame_size   = FRAMESIZE_QVGA;
-  config.jpeg_quality = 16;
-  config.fb_count     = psramFound() ? 2 : 1;
+  // Low-latency HQVGA (240x176) + single buffer = zero stale-frame lag!
+  config.frame_size   = FRAMESIZE_HQVGA;
+  config.jpeg_quality = 18;
+  config.fb_count     = 1;
   config.grab_mode    = CAMERA_GRAB_LATEST;
 
   esp_err_t err = esp_camera_init(&config);

@@ -616,7 +616,7 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
           const flagUrl = 'chrome://flags/#unsafely-treat-insecure-origin-as-secure';
           noticeBanner.innerHTML =
             '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.55rem;">' +
-            '<span>⚠️ <strong>Enable BLE in Chrome (1-time):</strong></span>' +
+            '<span>⚠️ <strong>Enable BLE in Chrome (1-time, PC &amp; Android):</strong></span>' +
             '<button id="copyFlagBtn" class="btn" style="padding:0.28rem 0.65rem;font-size:0.76rem;border-color:#f59e0b;color:#fde68a;" type="button">1. Copy chrome://flags URL</button>' +
             '<button id="copyOriginBtn" class="btn" style="padding:0.28rem 0.65rem;font-size:0.76rem;border-color:#00f0ff;color:#67e8f9;" type="button">2. Copy ' + originUrl + '</button>' +
             '<span style="font-size:0.76rem;color:#cbd5e1;">Paste URL in a new tab → paste IP → Enabled → Relaunch (or use <b>Bluefy</b> on iPhone)</span>' +
