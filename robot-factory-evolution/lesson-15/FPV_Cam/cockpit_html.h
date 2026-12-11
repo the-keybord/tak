@@ -312,6 +312,25 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    .motor-cal-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+      margin-bottom: 0.5rem;
+    }
+    .btn-cal {
+      padding: 0.34rem 0.4rem;
+      font-size: 0.72rem;
+      font-family: Consolas, monospace;
+      justify-content: center;
+      border-radius: 8px;
+    }
+    .btn-cal.on {
+      background: rgba(0, 240, 255, 0.2);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
     .grid-4x4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -385,7 +404,26 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
         border-top: 1px solid var(--surface-border);
         box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.55);
       }
-      .grid-4x4 { gap: 0.4rem; max-width: 400px; margin: 0 auto; }
+      .motor-cal-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+      margin-bottom: 0.5rem;
+    }
+    .btn-cal {
+      padding: 0.34rem 0.4rem;
+      font-size: 0.72rem;
+      font-family: Consolas, monospace;
+      justify-content: center;
+      border-radius: 8px;
+    }
+    .btn-cal.on {
+      background: rgba(0, 240, 255, 0.2);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .grid-4x4 { gap: 0.4rem; max-width: 400px; margin: 0 auto; }
       .key-btn {
         aspect-ratio: auto;
         width: 100%;
@@ -472,6 +510,12 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
           <div class="lock-spinner"></div>
           <div id="lockTitle" style="font-weight:800; letter-spacing:0.05em;">PROGRAM RUNNING</div>
           <div style="font-size:0.75rem; color:#94a3b8;">Buttons paused until program finishes</div>
+        </div>
+
+        <div class="motor-cal-bar">
+          <button id="calSwapBtn" class="btn btn-cal" type="button">⇄ Swap L/R</button>
+          <button id="calInvLBtn" class="btn btn-cal" type="button">⇅ Inv L</button>
+          <button id="calInvRBtn" class="btn btn-cal" type="button">⇅ Inv R</button>
         </div>
 
         <div class="grid-4x4" id="keypadGrid">
@@ -727,6 +771,7 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
       connectBtn.classList.add('connected');
       connectBtnText.textContent = 'Disconnect BLE';
       appendMonitorLine('[BLE] Connected to Robot ESP32');
+      sendMotorCal();
     }
 
     function setDisconnectedState() {
@@ -817,6 +862,50 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
         releaseKey(upper, document.querySelector(`.key-btn[data-key="${upper}"]`));
       }
     });
+
+    // ================== MOTOR DIRECTION CALIBRATION ==================
+    const calSwapBtn = document.getElementById('calSwapBtn');
+    const calInvLBtn = document.getElementById('calInvLBtn');
+    const calInvRBtn = document.getElementById('calInvRBtn');
+
+    let motorCal = { swap: false, invL: false, invR: false };
+    try {
+      const saved = JSON.parse(localStorage.getItem('fpv_motor_cal') || 'null');
+      if (saved) motorCal = { swap: !!saved.swap, invL: !!saved.invL, invR: !!saved.invR };
+    } catch (e) {}
+
+    function renderMotorCal() {
+      calSwapBtn.classList.toggle('on', motorCal.swap);
+      calInvLBtn.classList.toggle('on', motorCal.invL);
+      calInvRBtn.classList.toggle('on', motorCal.invR);
+    }
+
+    async function sendMotorCal() {
+      if (!rxCharacteristic || !isConnected) return;
+      const cmd = 'C' + (motorCal.swap ? '1' : '0') + (motorCal.invL ? '1' : '0') + (motorCal.invR ? '1' : '0');
+      try {
+        const data = new TextEncoder().encode(cmd);
+        if (rxCharacteristic.properties.writeWithoutResponse) {
+          await rxCharacteristic.writeValueWithoutResponse(data);
+        } else {
+          await rxCharacteristic.writeValue(data);
+        }
+      } catch (err) {
+        console.error('Motor cal send error:', err);
+      }
+    }
+
+    function toggleMotorCal(field) {
+      motorCal[field] = !motorCal[field];
+      try { localStorage.setItem('fpv_motor_cal', JSON.stringify(motorCal)); } catch (e) {}
+      renderMotorCal();
+      sendMotorCal();
+    }
+
+    calSwapBtn.addEventListener('click', () => toggleMotorCal('swap'));
+    calInvLBtn.addEventListener('click', () => toggleMotorCal('invL'));
+    calInvRBtn.addEventListener('click', () => toggleMotorCal('invR'));
+    renderMotorCal();
 
     connectBtn.addEventListener('click', toggleConnection);
     checkPrerequisites();

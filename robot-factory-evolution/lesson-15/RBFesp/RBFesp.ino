@@ -45,6 +45,11 @@ const int PWMB = 26;
 #define FPV_TURN_SPEED  125
 #define FPV_PIVOT_SPEED 135
 
+// Runtime motor calibration flags (toggled live from FPV Cockpit UI!)
+bool swapMotors  = false;
+bool invertLeft  = false;
+bool invertRight = false;
+
 void initMotors() {
   pinMode(IN1, OUTPUT);
   pinMode(IN2, OUTPUT);
@@ -57,6 +62,14 @@ void initMotors() {
 void move(int leftSpeed, int rightSpeed) {
   leftSpeed  = constrain(leftSpeed,  -FPV_MAX_SPEED, FPV_MAX_SPEED);
   rightSpeed = constrain(rightSpeed, -FPV_MAX_SPEED, FPV_MAX_SPEED);
+
+  if (swapMotors) {
+    int tmp = leftSpeed;
+    leftSpeed = rightSpeed;
+    rightSpeed = tmp;
+  }
+  if (invertLeft)  leftSpeed  = -leftSpeed;
+  if (invertRight) rightSpeed = -rightSpeed;
 
   // Motor A (Left)
   if (leftSpeed > 0) {
@@ -157,6 +170,17 @@ class MyRxCallbacks : public BLECharacteristicCallbacks {
     if (isProgramRunning) return;
 
     String message = pCharacteristic->getValue().c_str();
+
+    // Runtime motor direction config: "C<swap><invL><invR>" e.g. "C010"
+    if (message.length() >= 4 && message[0] == 'C') {
+      swapMotors  = (message[1] == '1');
+      invertLeft  = (message[2] == '1');
+      invertRight = (message[3] == '1');
+      stopMotors();
+      monitor.println("[Motors] Swap:" + String(swapMotors) + " InvL:" + String(invertLeft) + " InvR:" + String(invertRight));
+      return;
+    }
+
     if (message.length() >= 2) {
       char action = message[0];
       char key = message[1];
