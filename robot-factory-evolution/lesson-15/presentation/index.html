@@ -92,7 +92,7 @@ html, body {
 .m3-num.n3 { background: var(--m3-green-c);  color: var(--m3-green-on); }
 .m3-num.n4 { background: var(--m3-amber-c);  color: var(--m3-amber-on); }
 
-.m3-text { font-size: 25.5px; line-height: 1.38; color: var(--md-on-surface); }
+.m3-text { font-size: 28px; line-height: 1.35; font-weight: 500; color: var(--md-on-surface); }
 
 .m3-visual {
   background: var(--md-surface-bright);
@@ -201,10 +201,10 @@ html, body {
   </div>
   <div class="m3-grid">
     <div class="m3-cards">
-      <div class="m3-card"><div class="m3-num n1">1</div><div class="m3-text">GitHub este cea mai mare platformă cloud din lume unde programatorii și inginerii își salvează codul sursă, schemele și fișierele tehnice în proiecte numite repository-uri.</div></div>
-      <div class="m3-card"><div class="m3-num n2">2</div><div class="m3-text">Principalul său super-power este controlul versiunilor (version control): fiecare modificare este salvată în istoric, astfel încât poți reveni oricând la o versiune funcțională dacă apare un bug.</div></div>
-      <div class="m3-card"><div class="m3-num n3">3</div><div class="m3-text">Companii precum Google, NASA, SpaceX și milioane de dezvoltatori open-source folosesc GitHub ca să colaboreze pe același proiect fără să își trimită fișiere pe stick-uri USB sau pe chat.</div></div>
-      <div class="m3-card"><div class="m3-num n4">4</div><div class="m3-text">Pe GitHub nu se păstrează doar cod C++ sau Python, ci și documentație, modele 3D (fișiere STEP) și resurse complete gata de descărcat oricând.</div></div>
+      <div class="m3-card"><div class="m3-num n1">1</div><div class="m3-text">GitHub este platforma cloud unde inginerii își salvează proiectele în repository-uri.</div></div>
+      <div class="m3-card"><div class="m3-num n2">2</div><div class="m3-text">Controlul versiunilor salvează istoricul, ca să revii oricând la o versiune bună.</div></div>
+      <div class="m3-card"><div class="m3-num n3">3</div><div class="m3-text">Google, NASA și SpaceX îl folosesc în locul stick-urilor USB și al chat-urilor.</div></div>
+      <div class="m3-card"><div class="m3-num n4">4</div><div class="m3-text">Stochează cod, modele 3D STEP, scheme și prezentări gata de descărcat.</div></div>
     </div>
     <div class="m3-visual" style="background:#F3EEFF;">
       <svg viewBox="0 0 660 660" width="100%" height="100%">
@@ -252,10 +252,10 @@ html, body {
   </div>
   <div class="m3-grid">
     <div class="m3-cards">
-      <div class="m3-card"><div class="m3-num n1">1</div><div class="m3-text">Începând cu lecția de astăzi, toate resursele cursului nostru sunt centralizate în repository-ul oficial GitHub numit „tak”, în directorul robot-factory-evolution.</div></div>
-      <div class="m3-card"><div class="m3-num n2">2</div><div class="m3-text">Acolo vei găsi organizat pe lecții fiecare program Arduino, interfețele web de control, fișierele 3D STEP, materialele de design și prezentările cursului.</div></div>
-      <div class="m3-card"><div class="m3-num n3">3</div><div class="m3-text">În loc să copiem cod fragmentat de pe tablă sau să ne bazăm pe stick-uri USB, vei descărca direct versiunea curată și verificată a fiecărui proiect din GitHub.</div></div>
-      <div class="m3-card"><div class="m3-num n4">4</div><div class="m3-text">Aceasta este exact metoda de lucru din echipele reale de robotică: un singur loc oficial (Single Source of Truth) de unde toată lumea ia cele mai noi fișiere.</div></div>
+      <div class="m3-card"><div class="m3-num n1">1</div><div class="m3-text">Toate resursele noastre sunt acum în repo-ul oficial „tak” / robot-factory-evolution.</div></div>
+      <div class="m3-card"><div class="m3-num n2">2</div><div class="m3-text">Găsești pe lecții codul Arduino, fișierele STEP, design-ul și prezentările.</div></div>
+      <div class="m3-card"><div class="m3-num n3">3</div><div class="m3-text">Descarci direct versiunea curată prin Code → Download ZIP, fără stick-uri USB.</div></div>
+      <div class="m3-card"><div class="m3-num n4">4</div><div class="m3-text">Un singur loc oficial (Single Source of Truth) pentru toată echipa.</div></div>
     </div>
     <div class="m3-visual" style="background:#E8F8EE;">
       <svg viewBox="0 0 660 660" width="100%" height="100%">
@@ -295,10 +295,10 @@ html, body {
   </div>
   <div class="m3-grid">
     <div class="m3-cards">
-      <div class="m3-card"><div class="m3-num n1">1</div><div class="m3-text">FPV (First-Person View) înseamnă să pilotezi robotul privind live prin camera lui video, ca și cum ai sta direct în cabina de comandă.</div></div>
-      <div class="m3-card"><div class="m3-num n2">2</div><div class="m3-text">Pentru că Bluetooth Low Energy (BLE) este ultra-rapid la comenzi WASD dar prea lent pentru video, iar Wi-Fi are lățime de bandă mare pentru video live, combinăm ambele protocoale radio în paralel.</div></div>
-      <div class="m3-card"><div class="m3-num n3">3</div><div class="m3-text">Robotul RF 2.0 folosește două plăci independente: placa ESP32 principală primește comenzile WASD prin BLE, iar modulul ESP32-CAM creează propriul hotspot Wi-Fi (SoftAP) și transmite fluxul video live.</div></div>
-      <div class="m3-card"><div class="m3-num n4">4</div><div class="m3-text">Laptopul tău se conectează simultan la ambele dispozitive — prin Wi-Fi la camera ESP32-CAM și prin Bluetooth la robot — reunind imaginea video și tastele WASD într-un singur cockpit offline.</div></div>
+      <div class="m3-card"><div class="m3-num n1">1</div><div class="m3-text">FPV (First-Person View) înseamnă să conduci robotul privind live prin camera lui.</div></div>
+      <div class="m3-card"><div class="m3-num n2">2</div><div class="m3-text">BLE este ultra-rapid pentru tastele WASD, dar prea lent pentru video.</div></div>
+      <div class="m3-card"><div class="m3-num n3">3</div><div class="m3-text">ESP32-CAM creează propriul Wi-Fi (SoftAP) și transmite video + cockpitul web.</div></div>
+      <div class="m3-card"><div class="m3-num n4">4</div><div class="m3-text">Telefonul sau laptopul leagă simultan Wi-Fi (video) + Bluetooth (control).</div></div>
     </div>
     <div class="m3-visual" style="background:#EFF5FF;">
       <svg viewBox="0 0 660 660" width="100%" height="100%">
@@ -360,10 +360,10 @@ html, body {
   </div>
   <div class="m3-grid">
     <div class="m3-cards">
-      <div class="m3-card"><div class="m3-num n1">1</div><div class="m3-text">Modulul ESP32-CAM a fost creat în 2019 de compania AI-Thinker pe baza cipului Espressif ESP32, combinând procesor dual-core, Wi-Fi, slot microSD și cameră OV2640 de 2 MP într-o placă minusculă și accesibilă.</div></div>
-      <div class="m3-card"><div class="m3-num n2">2</div><div class="m3-text">Portul USB nu este integrat direct pe cameră, ci pe o placă detașabilă numită ESP32-CAM-MB, astfel încât modulul camerei să rămână ultra-compact, ușor și cu consum minim de energie în roboți și dispozitive IoT.</div></div>
-      <div class="m3-card"><div class="m3-num n3">3</div><div class="m3-text">Folosim placa USB doar la programare în Arduino IDE; imediat ce codul este încărcat în memoria Flash, separăm cele două plăci și montăm pe robot doar camera, fără baza USB.</div></div>
-      <div class="m3-card"><div class="m3-num n4">4</div><div class="m3-text">Pe robotul RF 2.0, camera separată are nevoie de doar două fire de alimentare — pinii 5V și GND legați la linia stabilizată de 5V a robotului — fără niciun fir de date către ESP32-ul principal.</div></div>
+      <div class="m3-card"><div class="m3-num n1">1</div><div class="m3-text">ESP32-CAM (AI-Thinker, 2019) pune Wi-Fi, procesor și cameră 2 MP pe o placă minusculă.</div></div>
+      <div class="m3-card"><div class="m3-num n2">2</div><div class="m3-text">Portul USB stă pe placa separată ESP32-CAM-MB ca să rămână camera ușoară și compactă.</div></div>
+      <div class="m3-card"><div class="m3-num n3">3</div><div class="m3-text">După upload în Arduino IDE, separăm baza USB și punem pe robot doar camera.</div></div>
+      <div class="m3-card"><div class="m3-num n4">4</div><div class="m3-text">Camera primește doar 2 fire: 5V și GND de la placa robotului (niciodată 3.3V!).</div></div>
     </div>
     <div class="m3-visual" style="background:#FFF8EB;">
       <svg viewBox="0 0 660 660" width="100%" height="100%">
@@ -426,10 +426,10 @@ html, body {
   </div>
   <div class="m3-grid">
     <div class="m3-cards">
-      <div class="m3-card"><div class="m3-num n1">1</div><div class="m3-text">Te întrebi de ce nu există un singur buton magic care face totul? În ingineria reală fiecare piesă are un compromis: Bluetooth-ul nu poate duce video, iar Chrome blochează Bluetooth-ul pe un IP local până nu îi dai tu permisiunea explicită!</div></div>
-      <div class="m3-card"><div class="m3-num n2">2</div><div class="m3-text">De aceea avem acest „boss-level setup”: separăm camera de baza USB, activăm permisiunea în Chrome și limităm viteza motoarelor ca să nu „fure” curentul camerei și să o reseteze (brownout).</div></div>
-      <div class="m3-card"><div class="m3-num n3">3</div><div class="m3-text">Chiar și pe Marte, roverele NASA folosesc computere și sisteme radio separate pentru roți și pentru camere, tocmai ca să nu pice tot robotul dacă un singur sistem are o problemă.</div></div>
-      <div class="m3-card"><div class="m3-num n4">4</div><div class="m3-text">Așa că dacă azi setup-ul pare puțin nebun și plin de pași — felicitări, tocmai ai intrat oficial în lumea inginerilor adevărați care fac sisteme complexe să lucreze împreună!</div></div>
+      <div class="m3-card"><div class="m3-num n1">1</div><div class="m3-text">Nu există „1 buton magic”: Bluetooth nu duce video, iar Chrome cere permisiune.</div></div>
+      <div class="m3-card"><div class="m3-num n2">2</div><div class="m3-text">Limităm viteza motoarelor (145/255) ca să nu dea brownout la cameră.</div></div>
+      <div class="m3-card"><div class="m3-num n3">3</div><div class="m3-text">Chiar și roverele NASA folosesc sisteme separate pentru roți și camere.</div></div>
+      <div class="m3-card"><div class="m3-num n4">4</div><div class="m3-text">Pare complicat? Felicitări — exact așa arată ingineria reală!</div></div>
     </div>
     <div class="m3-visual" style="background:#F3EEFF;">
       <svg viewBox="0 0 660 660" width="100%" height="100%">
@@ -474,10 +474,10 @@ html, body {
   </div>
   <div class="m3-grid">
     <div class="m3-cards">
-      <div class="m3-card"><div class="m3-num n1">1</div><div class="m3-text">Identitate unică în cod: nu uita să schimbi numele robotului (BLUETOOTH_NAME) în programul robotului și numărul Wi-Fi (ROBOT_ID → FPV_XX) în programul camerei, altfel vei pilota robotul colegului!</div></div>
-      <div class="m3-card"><div class="m3-num n2">2</div><div class="m3-text">Montaj &amp; Polaritate (+ / -): separă baza USB, montează ESP32-CAM pe robot și fixeaz-o drept cu bandă adezivă ca să nu filmeze tavanul — și verifică de 2 ori să NU inversezi firele + (5V) și - (GND) de la placa principală!</div></div>
-      <div class="m3-card"><div class="m3-num n3">3</div><div class="m3-text">Permisiunea Chrome (o singură dată): pe PC și Android Chrome, folosește cele 2 butoane Copy din banner pentru chrome://flags/#unsafely-treat-insecure-origin-as-secure cu http://192.168.4.1, apasă Enabled și Relaunch (pe iPhone: Bluefy).</div></div>
-      <div class="m3-card"><div class="m3-num n4">4</div><div class="m3-text">Testul Direcțiilor: apasă W înainte de cursă! Dacă robotul o ia invers sau strâmb din cauza firelor motoarelor, rezolvă instant din telecomandă cu butoanele ⇄ Swap L/R, ⇅ Inv L și ⇅ Inv R!</div></div>
+      <div class="m3-card"><div class="m3-num n1">1</div><div class="m3-text">Schimbă numele robotului (BLUETOOTH_NAME) și numărul Wi-Fi (ROBOT_ID) în cod!</div></div>
+      <div class="m3-card"><div class="m3-num n2">2</div><div class="m3-text">Scoate baza USB, lipește camera drept cu bandă adezivă și verifică + / - (5V / GND)!</div></div>
+      <div class="m3-card"><div class="m3-num n3">3</div><div class="m3-text">Activează o dată permisiunea în Chrome (chrome://flags → 192.168.4.1; iPhone = Bluefy).</div></div>
+      <div class="m3-card"><div class="m3-num n4">4</div><div class="m3-text">Testează W A S D + Q / E și reglează direcția cu ⇄ Swap L/R, ⇅ Inv L, ⇅ Inv R!</div></div>
     </div>
     <div class="m3-visual" style="background:#E8F8EE;">
       <svg viewBox="0 0 660 660" width="100%" height="100%">
