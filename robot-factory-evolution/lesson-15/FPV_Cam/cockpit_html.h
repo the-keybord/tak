@@ -159,46 +159,7 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
       align-items: stretch;
     }
 
-    @media (max-width: 760px) {
-      body {
-        height: auto;
-        min-height: 100vh;
-        overflow-y: auto;
-        padding: 0.45rem 0.55rem 248px 0.55rem;
-        gap: 0.45rem;
-      }
-      .topbar { padding: 0.5rem 0.7rem; gap: 0.45rem; border-radius: 12px; }
-      .brand h1 { font-size: 0.95rem; }
-      .brand span { display: none; }
-      .cockpit { grid-template-columns: 1fr; gap: 0.5rem; flex: none; }
-      .fpv-panel { padding: 0.55rem; gap: 0.45rem; border-radius: 14px; }
-      .fpv-viewport { min-height: 200px; max-height: 36vh; }
-      .monitor-panel { height: 74px !important; max-height: 74px !important; flex: none !important; }
-      .monitor-screen { height: 46px !important; max-height: 46px !important; font-size: 0.72rem; }
-      .keypad-container {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 40;
-        border-radius: 18px 18px 0 0;
-        padding: 0.55rem 0.65rem calc(0.55rem + env(safe-area-inset-bottom));
-        background: rgba(11, 15, 25, 0.96);
-        border-top: 1px solid var(--surface-border);
-        border-left: none;
-        border-right: none;
-        border-bottom: none;
-        box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.55);
-      }
-      .grid-4x4 { gap: 0.4rem; max-width: 420px; margin: 0 auto; }
-      .key-btn {
-        aspect-ratio: auto;
-        height: 46px;
-        font-size: 1rem;
-        border-radius: 10px;
-        box-shadow: 0 3px 0 var(--key-shadow);
-      }
-    }
+    /* Mobile overrides placed at end of stylesheet so they cleanly override desktop rules */
 
     /* FPV Video Panel */
     .fpv-panel {
@@ -388,6 +349,51 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
       color: var(--key-active-text);
       border-color: #ffffff;
       box-shadow: 0 1px 0 var(--key-active-shadow), 0 0 18px var(--accent-cyan-glow);
+    }
+
+    @media (max-width: 760px) {
+      body {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 0.45rem 0.55rem 236px 0.55rem;
+        gap: 0.45rem;
+      }
+      .topbar { padding: 0.5rem 0.65rem; gap: 0.4rem; border-radius: 12px; }
+      .brand h1 { font-size: 0.9rem; }
+      .brand span { display: none; }
+      .bar-controls { gap: 0.35rem; }
+      .status-group { padding: 0.25rem 0.45rem; font-size: 0.68rem; }
+      .btn { padding: 0.38rem 0.65rem; font-size: 0.74rem; }
+      .ip-input { width: 112px; font-size: 0.76rem; padding: 0.36rem 0.5rem; }
+      .cockpit { grid-template-columns: 1fr; gap: 0.45rem; flex: none; }
+      .fpv-panel { padding: 0.5rem; gap: 0.45rem; border-radius: 14px; }
+      .fpv-viewport { min-height: 200px; max-height: 35vh; }
+      .monitor-panel { height: 70px; max-height: 70px; flex: 0 0 70px; }
+      .monitor-screen { font-size: 0.72rem; padding: 0.35rem 0.6rem; }
+      .keypad-container {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        border-radius: 18px 18px 0 0;
+        padding: 0.55rem 0.65rem calc(0.55rem + env(safe-area-inset-bottom));
+        background: rgba(11, 15, 25, 0.96);
+        border: none;
+        border-top: 1px solid var(--surface-border);
+        box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.55);
+      }
+      .grid-4x4 { gap: 0.4rem; max-width: 400px; margin: 0 auto; }
+      .key-btn {
+        aspect-ratio: auto;
+        width: 100%;
+        height: 44px;
+        font-size: 1rem;
+        border-radius: 10px;
+        box-shadow: 0 3px 0 var(--key-shadow);
+      }
     }
   </style>
 </head>
