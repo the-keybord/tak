@@ -337,8 +337,12 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
     }
     .key-btn[data-key="W"], .key-btn[data-key="A"],
     .key-btn[data-key="S"], .key-btn[data-key="D"] {
-      border-color: rgba(0, 240, 255, 0.42);
+      border-color: rgba(0, 240, 255, 0.48);
       color: #ffffff;
+    }
+    .key-btn[data-key="Q"], .key-btn[data-key="E"] {
+      border-color: rgba(16, 185, 129, 0.48);
+      color: #a7f3d0;
     }
     .key-btn.active, .key-btn:active {
       transform: translateY(4px);
@@ -585,14 +589,19 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
     }
 
     function checkPrerequisites() {
+      const isLocal = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+      const isHttps = (window.location.protocol === 'https:');
       if (!navigator.bluetooth) {
         noticeBanner.style.display = 'block';
-        noticeBanner.innerHTML = '⚠️ <strong>Web Bluetooth unavailable.</strong> Use Chrome/Edge and launch via <code>START_FPV.bat</code> (<code>http://localhost:8080</code>).';
+        if (window.location.protocol === 'file:') {
+          noticeBanner.innerHTML = '⚠️ <strong>Opened as file://</strong> — Launch via <code>START_FPV.bat</code> (<code>http://localhost:8080</code>) to enable Web Bluetooth.';
+        } else if (!isHttps && !isLocal) {
+          noticeBanner.innerHTML = '⚠️ <strong>Chrome blocks BLE on HTTP IP by default.</strong> Open <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code>, add <code>http://' + window.location.hostname + '</code>, set <b>Enabled</b>, and relaunch Chrome (or use <b>Bluefy</b> on iPhone / <code>START_FPV.bat</code> on PC).';
+        } else {
+          noticeBanner.innerHTML = '⚠️ <strong>Web Bluetooth not supported</strong> in this browser. Use Chrome/Edge (PC/Android) or <b>Bluefy</b> (iPhone).';
+        }
         connectBtn.disabled = true;
         connectBtn.style.opacity = '0.5';
-      } else if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-        noticeBanner.style.display = 'block';
-        noticeBanner.innerHTML = 'ℹ️ <strong>BLE Tip:</strong> On iPhone use <b>Bluefy</b>. On Android/PC Chrome, enable <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code> for <code>http://192.168.4.1</code> (or use <code>START_FPV.bat</code>).';
       }
     }
 
