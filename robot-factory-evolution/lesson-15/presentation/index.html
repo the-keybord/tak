@@ -240,7 +240,7 @@ html, body {
   </div>
   <div class="m3-footer">
     <div>Robot Factory: Evolution • Lecția 15 [RBF2.15]</div>
-    <div class="m3-page-pill">1 / 3</div>
+    <div class="m3-page-pill">1 / 4</div>
   </div>
 </section>
 
@@ -283,7 +283,7 @@ html, body {
   </div>
   <div class="m3-footer">
     <div>Robot Factory: Evolution • Lecția 15 [RBF2.15]</div>
-    <div class="m3-page-pill">2 / 3</div>
+    <div class="m3-page-pill">2 / 4</div>
   </div>
 </section>
 
@@ -348,7 +348,73 @@ html, body {
   </div>
   <div class="m3-footer">
     <div>Robot Factory: Evolution • Lecția 15 [RBF2.15]</div>
-    <div class="m3-page-pill">3 / 3</div>
+    <div class="m3-page-pill">3 / 4</div>
+  </div>
+</section>
+
+<!-- SLIDE 4: ESP32-CAM Origin, USB Separation & 5V Wiring -->
+<section class="slide">
+  <div class="m3-header">
+    <div class="m3-chip" style="background:var(--m3-amber-c); color:var(--m3-amber-on);">Hardware • AI-Thinker ESP32-CAM (2019)</div>
+    <h1 class="m3-title">Modulul ESP32-CAM – Placa USB Separată &amp; Montajul pe Robot</h1>
+  </div>
+  <div class="m3-grid">
+    <div class="m3-cards">
+      <div class="m3-card"><div class="m3-num n1">1</div><div class="m3-text">Modulul ESP32-CAM a fost creat în 2019 de compania AI-Thinker pe baza cipului Espressif ESP32, combinând procesor dual-core, Wi-Fi, slot microSD și cameră OV2640 de 2 MP într-o placă minusculă și accesibilă.</div></div>
+      <div class="m3-card"><div class="m3-num n2">2</div><div class="m3-text">Portul USB nu este integrat direct pe cameră, ci pe o placă detașabilă numită ESP32-CAM-MB, astfel încât modulul camerei să rămână ultra-compact, ușor și cu consum minim de energie în roboți și dispozitive IoT.</div></div>
+      <div class="m3-card"><div class="m3-num n3">3</div><div class="m3-text">Folosim placa USB doar la programare în Arduino IDE; imediat ce codul este încărcat în memoria Flash, separăm cele două plăci și montăm pe robot doar camera, fără baza USB.</div></div>
+      <div class="m3-card"><div class="m3-num n4">4</div><div class="m3-text">Pe robotul RF 2.0, camera separată are nevoie de doar două fire de alimentare — pinii 5V și GND legați la linia stabilizată de 5V a robotului — fără niciun fir de date către ESP32-ul principal.</div></div>
+    </div>
+    <div class="m3-visual" style="background:#FFF8EB;">
+      <svg viewBox="0 0 660 660" width="100%" height="100%">
+        <!-- Step 1: Stacked for programming -->
+        <rect x="28" y="24" width="604" height="236" rx="28" fill="#FFFFFF"/>
+        <rect x="54" y="46" width="276" height="34" rx="17" fill="#D3E3FD"/>
+        <text x="192" y="69" text-anchor="middle" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#041E49">1. LA PROGRAMARE (USB)</text>
+
+        <rect x="56" y="102" width="250" height="62" rx="16" fill="#1A73E8"/>
+        <text x="181" y="139" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="20" font-weight="800" fill="#FFFFFF">ESP32-CAM (OV2640)</text>
+
+        <rect x="56" y="172" width="250" height="62" rx="16" fill="#334155"/>
+        <text x="181" y="209" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="19" font-weight="800" fill="#F8FAFC">ESP32-CAM-MB (USB)</text>
+
+        <text x="342" y="138" font-family="Plus Jakarta Sans" font-size="20" font-weight="800" fill="#1A1C1E">Plăci suprapuse</text>
+        <text x="342" y="172" font-family="Roboto" font-size="17" fill="#44474E">• Încărcăm FPV_Cam.ino</text>
+        <text x="342" y="202" font-family="Roboto" font-size="17" fill="#44474E">• Verificăm în Serial Monitor</text>
+        <text x="342" y="232" font-family="Roboto" font-size="17" fill="#1A73E8">• Codul rămâne în Flash!</text>
+
+        <!-- Separation divider arrow -->
+        <rect x="190" y="278" width="280" height="44" rx="22" fill="#FEEFC3"/>
+        <text x="330" y="306" text-anchor="middle" font-family="JetBrains Mono" font-size="16" font-weight="700" fill="#2C1600">↓  SEPARĂ BAZA USB  ↓</text>
+
+        <!-- Step 2: Camera alone on robot -->
+        <rect x="28" y="340" width="604" height="296" rx="28" fill="#FFFFFF"/>
+        <rect x="54" y="362" width="290" height="34" rx="17" fill="#C4EED0"/>
+        <text x="199" y="385" text-anchor="middle" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#072711">2. PE ROBOT (DOAR CAMERA)</text>
+
+        <!-- Camera module graphic -->
+        <rect x="56" y="418" width="230" height="190" rx="22" fill="#1E293B"/>
+        <circle cx="171" cy="495" r="38" fill="#0F172A" stroke="#94A3B8" stroke-width="4"/>
+        <circle cx="171" cy="495" r="16" fill="#38BDF8"/>
+        <text x="171" y="566" text-anchor="middle" font-family="JetBrains Mono" font-size="16" font-weight="700" fill="#FFFFFF">DOAR ESP32-CAM</text>
+        <text x="171" y="592" text-anchor="middle" font-family="Roboto" font-size="14" fill="#94A3B8">fără placa USB!</text>
+
+        <!-- 2 Wires: 5V & GND -->
+        <line x1="286" y1="468" x2="395" y2="468" stroke="#DC2626" stroke-width="8" stroke-linecap="round"/>
+        <rect x="395" y="444" width="212" height="48" rx="14" fill="#FAD2CF"/>
+        <text x="501" y="474" text-anchor="middle" font-family="JetBrains Mono" font-size="17" font-weight="700" fill="#410E0B">5V  →  Linia 5V Robot</text>
+
+        <line x1="286" y1="538" x2="395" y2="538" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/>
+        <rect x="395" y="514" width="212" height="48" rx="14" fill="#E8EEF6"/>
+        <text x="501" y="544" text-anchor="middle" font-family="JetBrains Mono" font-size="17" font-weight="700" fill="#1A1C1E">GND →  Masă (GND)</text>
+
+        <text x="501" y="596" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="16" font-weight="800" fill="#DC2626">Nu lega niciodată la 3.3V!</text>
+      </svg>
+    </div>
+  </div>
+  <div class="m3-footer">
+    <div>Robot Factory: Evolution • Lecția 15 [RBF2.15]</div>
+    <div class="m3-page-pill">4 / 4</div>
   </div>
 </section>
 
