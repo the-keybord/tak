@@ -29,14 +29,16 @@ RemoteController remote;
 #define CHARACTERISTIC_UUID_RX "6e400002-b5a3-f393-e0a9-e50e24dcca9e"
 #define CHARACTERISTIC_UUID_TX "6e400003-b5a3-f393-e0a9-e50e24dcca9e"
 
-// ================= RF 2.0 TB6612FNG MOTOR PINOUT =================
-#define PIN_PWMA 25   // Left motor PWM speed
-#define PIN_AIN1 26   // Left motor direction 1
-#define PIN_AIN2 27   // Left motor direction 2
-#define PIN_STBY 14   // Driver standby (HIGH = active)
-#define PIN_BIN1 12   // Right motor direction 1
-#define PIN_BIN2 13   // Right motor direction 2
-#define PIN_PWMB 33   // Right motor PWM speed
+// ================= RF 2.0 MOTOR PINOUT =================
+// Motor A pins (Left)
+const int IN1  = 32;
+const int IN2  = 33;
+const int PWMA = 25;
+
+// Motor B pins (Right)
+const int IN3  = 14;
+const int IN4  = 27;
+const int PWMB = 26;
 
 // FPV Brownout-Safe Speed Cap (0..255) — protects ESP32-CAM from motor spikes
 #define FPV_MAX_SPEED   145
@@ -44,48 +46,46 @@ RemoteController remote;
 #define FPV_PIVOT_SPEED 135
 
 void initMotors() {
-  pinMode(PIN_PWMA, OUTPUT);
-  pinMode(PIN_AIN1, OUTPUT);
-  pinMode(PIN_AIN2, OUTPUT);
-  pinMode(PIN_STBY, OUTPUT);
-  pinMode(PIN_BIN1, OUTPUT);
-  pinMode(PIN_BIN2, OUTPUT);
-  pinMode(PIN_PWMB, OUTPUT);
-  digitalWrite(PIN_STBY, HIGH); // Enable TB6612FNG driver
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(PWMA, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(PWMB, OUTPUT);
 }
 
 void move(int leftSpeed, int rightSpeed) {
   leftSpeed  = constrain(leftSpeed,  -FPV_MAX_SPEED, FPV_MAX_SPEED);
   rightSpeed = constrain(rightSpeed, -FPV_MAX_SPEED, FPV_MAX_SPEED);
 
-  // Left Motor (Channel A)
+  // Motor A (Left)
   if (leftSpeed > 0) {
-    digitalWrite(PIN_AIN1, HIGH);
-    digitalWrite(PIN_AIN2, LOW);
-    analogWrite(PIN_PWMA, leftSpeed);
+    digitalWrite(IN1, HIGH);
+    digitalWrite(IN2, LOW);
+    analogWrite(PWMA, leftSpeed);
   } else if (leftSpeed < 0) {
-    digitalWrite(PIN_AIN1, LOW);
-    digitalWrite(PIN_AIN2, HIGH);
-    analogWrite(PIN_PWMA, -leftSpeed);
+    digitalWrite(IN1, LOW);
+    digitalWrite(IN2, HIGH);
+    analogWrite(PWMA, -leftSpeed);
   } else {
-    digitalWrite(PIN_AIN1, LOW);
-    digitalWrite(PIN_AIN2, LOW);
-    analogWrite(PIN_PWMA, 0);
+    digitalWrite(IN1, LOW);
+    digitalWrite(IN2, LOW);
+    analogWrite(PWMA, 0);
   }
 
-  // Right Motor (Channel B)
+  // Motor B (Right)
   if (rightSpeed > 0) {
-    digitalWrite(PIN_BIN1, HIGH);
-    digitalWrite(PIN_BIN2, LOW);
-    analogWrite(PIN_PWMB, rightSpeed);
+    digitalWrite(IN3, HIGH);
+    digitalWrite(IN4, LOW);
+    analogWrite(PWMB, rightSpeed);
   } else if (rightSpeed < 0) {
-    digitalWrite(PIN_BIN1, LOW);
-    digitalWrite(PIN_BIN2, HIGH);
-    analogWrite(PIN_PWMB, -rightSpeed);
+    digitalWrite(IN3, LOW);
+    digitalWrite(IN4, HIGH);
+    analogWrite(PWMB, -rightSpeed);
   } else {
-    digitalWrite(PIN_BIN1, LOW);
-    digitalWrite(PIN_BIN2, LOW);
-    analogWrite(PIN_PWMB, 0);
+    digitalWrite(IN3, LOW);
+    digitalWrite(IN4, LOW);
+    analogWrite(PWMB, 0);
   }
 }
 
