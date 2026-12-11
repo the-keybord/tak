@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecția 15 [RBF2.15] – GitHub, Hub-ul tak &amp; Sistemul FPV Dual-Radio</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --md-surface: #F7F9FC;
+  --md-surface-container: #E8EEF6;
+  --md-surface-bright: #FFFFFF;
+  --md-on-surface: #1A1C1E;
+  --md-on-surface-variant: #44474E;
+
+  --m3-blue: #1A73E8;   --m3-blue-c: #D3E3FD;   --m3-blue-on: #041E49;
+  --m3-green: #188038;  --m3-green-c: #C4EED0;  --m3-green-on: #072711;
+  --m3-purple: #6750A4; --m3-purple-c: #EADDFF; --m3-purple-on: #21005D;
+  --m3-amber: #E37400;  --m3-amber-c: #FEEFC3;  --m3-amber-on: #2C1600;
+
+  --elev-1: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(15,23,42,0.04);
+  --elev-2: 0 2px 8px rgba(0,0,0,0.08), 0 14px 30px rgba(15,23,42,0.09);
+}
+
+html, body {
+  width: 100%; height: 100%;
+  font-family: 'Roboto', 'Segoe UI', system-ui, sans-serif;
+  background: #1A1C1E;
+  color: var(--md-on-surface);
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  -webkit-font-smoothing: antialiased;
+}
+
+#stage {
+  width: 1920px; height: 1080px;
+  transform-origin: center center;
+  position: relative;
+  box-shadow: 0 30px 90px rgba(0,0,0,0.45);
+}
+
+.slide {
+  width: 1920px; height: 1080px;
+  background: var(--md-surface);
+  padding: 58px 76px 48px 76px;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+.slide.active { display: flex; }
+
+.m3-header { display: flex; flex-direction: column; gap: 14px; }
+.m3-chip {
+  display: inline-flex; align-items: center; width: fit-content;
+  padding: 9px 20px; border-radius: 999px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 16px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.m3-chip.blue   { background: var(--m3-blue-c);   color: var(--m3-blue-on); }
+.m3-chip.green  { background: var(--m3-green-c);  color: var(--m3-green-on); }
+.m3-chip.purple { background: var(--m3-purple-c); color: var(--m3-purple-on); }
+
+.m3-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 48px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.12;
+}
+
+.m3-grid {
+  display: grid; grid-template-columns: 1.06fr 0.94fr;
+  gap: 48px; flex: 1; margin-top: 30px; margin-bottom: 20px; min-height: 0;
+}
+
+.m3-cards { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+.m3-card {
+  background: var(--md-surface-bright);
+  border-radius: 28px; padding: 24px 30px;
+  display: flex; align-items: center; gap: 24px; flex: 1;
+  box-shadow: var(--elev-1);
+}
+.m3-num {
+  width: 56px; height: 56px; min-width: 56px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 800;
+}
+.m3-num.n1 { background: var(--m3-blue-c);   color: var(--m3-blue-on); }
+.m3-num.n2 { background: var(--m3-purple-c); color: var(--m3-purple-on); }
+.m3-num.n3 { background: var(--m3-green-c);  color: var(--m3-green-on); }
+.m3-num.n4 { background: var(--m3-amber-c);  color: var(--m3-amber-on); }
+
+.m3-text { font-size: 25.5px; line-height: 1.38; color: var(--md-on-surface); }
+
+.m3-visual {
+  background: var(--md-surface-bright);
+  border-radius: 32px;
+  padding: 32px;
+  box-shadow: var(--elev-2);
+  display: flex; flex-direction: column; justify-content: center; gap: 24px;
+}
+
+.m3-footer {
+  display: flex; justify-content: space-between; align-items: center; padding-top: 8px;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 600;
+  color: var(--md-on-surface-variant);
+}
+.m3-page-pill {
+  background: var(--md-surface-container); color: var(--md-on-surface);
+  padding: 6px 16px; border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700;
+}
+
+/* Cover */
+.cover-wrap {
+  display: grid; grid-template-columns: 1.05fr 0.95fr;
+  gap: 56px; flex: 1; align-items: center;
+}
+.cover-h1 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 72px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.06;
+}
+.cover-h1 span { color: var(--m3-blue); }
+.cover-p { font-size: 26px; line-height: 1.45; color: var(--md-on-surface-variant); max-width: 740px; }
+.cover-pills { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
+.cover-pill {
+  padding: 14px 24px; border-radius: 999px;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 19px; font-weight: 700;
+}
+
+#nav-hint {
+  position: fixed; bottom: 16px; right: 20px;
+  background: rgba(26,28,30,0.78); color: #F7F9FC;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600;
+  padding: 8px 16px; border-radius: 999px; z-index: 99; cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- COVER -->
+<section class="slide active">
+  <div class="cover-wrap">
+    <div style="display:flex; flex-direction:column; gap:28px;">
+      <div class="m3-chip blue">Robot Factory: Evolution • Lecția 15 [RBF2.15]</div>
+      <div class="cover-h1">GitHub, Hub-ul <span>tak</span><br>&amp; Sistemul FPV</div>
+      <div class="cover-p">Cum lucrează inginerii reali cu repository-uri GitHub și cum combinăm Bluetooth (BLE) + Wi-Fi pentru pilotaj First-Person View pe robotul RF 2.0.</div>
+      <div class="cover-pills">
+        <div class="cover-pill" style="background:var(--m3-purple-c); color:var(--m3-purple-on);">GitHub &amp; Version Control</div>
+        <div class="cover-pill" style="background:var(--m3-green-c); color:var(--m3-green-on);">Hub-ul tak / RBF2</div>
+        <div class="cover-pill" style="background:var(--m3-blue-c); color:var(--m3-blue-on);">FPV Dual-Radio (BLE + Wi-Fi)</div>
+      </div>
+    </div>
+    <div class="m3-visual" style="height:820px; background:linear-gradient(145deg, #EFF5FF, #FFFFFF);">
+      <svg viewBox="0 0 680 620" width="100%" height="100%">
+        <!-- Laptop Cockpit -->
+        <rect x="190" y="30" width="300" height="150" rx="28" fill="#1A73E8"/>
+        <text x="340" y="92" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="28" font-weight="800" fill="#FFFFFF">LAPTOP COCKPIT</text>
+        <text x="340" y="130" text-anchor="middle" font-family="JetBrains Mono" font-size="18" font-weight="700" fill="#D3E3FD">http://localhost:8080</text>
+        <text x="340" y="158" text-anchor="middle" font-family="Roboto" font-size="16" fill="#E8F0FE">Wi-Fi Video + BLE WASD simultan</text>
+
+        <!-- Arrows -->
+        <path d="M260 190 L165 340" stroke="#188038" stroke-width="6" stroke-dasharray="10 8" fill="none"/>
+        <rect x="92" y="242" width="165" height="44" rx="22" fill="#C4EED0"/>
+        <text x="174" y="270" text-anchor="middle" font-family="JetBrains Mono" font-size="16" font-weight="700" fill="#072711">WI-FI VIDEO</text>
+
+        <path d="M420 190 L515 340" stroke="#6750A4" stroke-width="6" stroke-dasharray="10 8" fill="none"/>
+        <rect x="425" y="242" width="165" height="44" rx="22" fill="#EADDFF"/>
+        <text x="507" y="270" text-anchor="middle" font-family="JetBrains Mono" font-size="16" font-weight="700" fill="#21005D">BLE WASD</text>
+
+        <!-- Robot Chassis Box -->
+        <rect x="36" y="355" width="608" height="235" rx="34" fill="#F1F5F9"/>
+        <text x="340" y="395" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="20" font-weight="800" fill="#44474E">ȘASIU ROBOT RF 2.0 (2 PLĂCI INDEPENDENTE)</text>
+
+        <!-- ESP32-CAM -->
+        <rect x="64" y="422" width="256" height="142" rx="24" fill="#FFFFFF"/>
+        <rect x="84" y="440" width="136" height="32" rx="16" fill="#C4EED0"/>
+        <text x="152" y="461" text-anchor="middle" font-family="JetBrains Mono" font-size="14" font-weight="700" fill="#072711">ESP32-CAM</text>
+        <text x="84" y="502" font-family="Plus Jakarta Sans" font-size="21" font-weight="800" fill="#1A1C1E">Hotspot FPV_XX</text>
+        <text x="84" y="534" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#188038">192.168.4.1:81/stream</text>
+
+        <!-- Robot ESP32 -->
+        <rect x="360" y="422" width="256" height="142" rx="24" fill="#FFFFFF"/>
+        <rect x="380" y="440" width="142" height="32" rx="16" fill="#EADDFF"/>
+        <text x="451" y="461" text-anchor="middle" font-family="JetBrains Mono" font-size="14" font-weight="700" fill="#21005D">ROBOT ESP32</text>
+        <text x="380" y="502" font-family="Plus Jakarta Sans" font-size="21" font-weight="800" fill="#1A1C1E">Firmware RBFesp</text>
+        <text x="380" y="534" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#6750A4">Motoare TT + Senzor IR</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 1: What is GitHub -->
+<section class="slide">
+  <div class="m3-header">
+    <div class="m3-chip purple">Software Engineering • Version Control</div>
+    <h1 class="m3-title">Ce Este GitHub și De Ce Îl Folosesc Programatorii Profesioniști?</h1>
+  </div>
+  <div class="m3-grid">
+    <div class="m3-cards">
+      <div class="m3-card"><div class="m3-num n1">1</div><div class="m3-text">GitHub este cea mai mare platformă cloud din lume unde programatorii și inginerii își salvează codul sursă, schemele și fișierele tehnice în proiecte numite repository-uri.</div></div>
+      <div class="m3-card"><div class="m3-num n2">2</div><div class="m3-text">Principalul său super-power este controlul versiunilor (version control): fiecare modificare este salvată în istoric, astfel încât poți reveni oricând la o versiune funcțională dacă apare un bug.</div></div>
+      <div class="m3-card"><div class="m3-num n3">3</div><div class="m3-text">Companii precum Google, NASA, SpaceX și milioane de dezvoltatori open-source folosesc GitHub ca să colaboreze pe același proiect fără să își trimită fișiere pe stick-uri USB sau pe chat.</div></div>
+      <div class="m3-card"><div class="m3-num n4">4</div><div class="m3-text">Pe GitHub nu se păstrează doar cod C++ sau Python, ci și documentație, modele 3D (fișiere STEP) și resurse complete gata de descărcat oricând.</div></div>
+    </div>
+    <div class="m3-visual" style="background:#F3EEFF;">
+      <svg viewBox="0 0 660 660" width="100%" height="100%">
+        <rect x="30" y="30" width="600" height="150" rx="28" fill="#FFFFFF"/>
+        <text x="64" y="84" font-family="Plus Jakarta Sans" font-size="26" font-weight="800" fill="#21005D">Istoric de Versiuni (Save Points)</text>
+        <!-- Commit timeline -->
+        <line x1="90" y1="132" x2="570" y2="132" stroke="#6750A4" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="110" cy="132" r="18" fill="#6750A4"/><text x="110" y="138" text-anchor="middle" font-family="JetBrains Mono" font-size="14" font-weight="700" fill="#FFF">v1</text>
+        <circle cx="265" cy="132" r="18" fill="#6750A4"/><text x="265" y="138" text-anchor="middle" font-family="JetBrains Mono" font-size="14" font-weight="700" fill="#FFF">v2</text>
+        <circle cx="420" cy="132" r="18" fill="#D93025"/><text x="420" y="138" text-anchor="middle" font-family="JetBrains Mono" font-size="14" font-weight="700" fill="#FFF">!</text>
+        <circle cx="550" cy="132" r="18" fill="#188038"/><text x="550" y="138" text-anchor="middle" font-family="JetBrains Mono" font-size="14" font-weight="700" fill="#FFF">v3</text>
+
+        <rect x="30" y="210" width="600" height="205" rx="28" fill="#FFFFFF"/>
+        <text x="64" y="264" font-family="Plus Jakarta Sans" font-size="25" font-weight="800" fill="#1A1C1E">USB / Chat  vs.  GitHub</text>
+        <rect x="64" y="290" width="250" height="96" rx="18" fill="#FAD2CF"/>
+        <text x="189" y="328" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="19" font-weight="800" fill="#410E0B">Fără GitHub</text>
+        <text x="189" y="358" text-anchor="middle" font-family="JetBrains Mono" font-size="14" font-weight="700" fill="#410E0B">final_v2_REAL_ok.ino</text>
+
+        <rect x="346" y="290" width="250" height="96" rx="18" fill="#C4EED0"/>
+        <text x="471" y="328" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="19" font-weight="800" fill="#072711">Cu GitHub</text>
+        <text x="471" y="358" text-anchor="middle" font-family="JetBrains Mono" font-size="14" font-weight="700" fill="#072711">1 Repo Curat + Istoric</text>
+
+        <rect x="30" y="445" width="600" height="185" rx="28" fill="#FFFFFF"/>
+        <text x="64" y="498" font-family="Plus Jakarta Sans" font-size="24" font-weight="800" fill="#1A1C1E">Ce stocăm într-un Repository?</text>
+        <rect x="64" y="524" width="166" height="72" rx="18" fill="#D3E3FD"/>
+        <text x="147" y="566" text-anchor="middle" font-family="JetBrains Mono" font-size="18" font-weight="700" fill="#041E49">Cod C++ / HTML</text>
+        <rect x="247" y="524" width="166" height="72" rx="18" fill="#FEEFC3"/>
+        <text x="330" y="566" text-anchor="middle" font-family="JetBrains Mono" font-size="18" font-weight="700" fill="#2C1600">Modele .STEP</text>
+        <rect x="430" y="524" width="166" height="72" rx="18" fill="#EADDFF"/>
+        <text x="513" y="566" text-anchor="middle" font-family="JetBrains Mono" font-size="18" font-weight="700" fill="#21005D">Slide-uri &amp; Docs</text>
+      </svg>
+    </div>
+  </div>
+  <div class="m3-footer">
+    <div>Robot Factory: Evolution • Lecția 15 [RBF2.15]</div>
+    <div class="m3-page-pill">1 / 3</div>
+  </div>
+</section>
+
+<!-- SLIDE 2: tak / robot-factory-evolution -->
+<section class="slide">
+  <div class="m3-header">
+    <div class="m3-chip green">Single Source of Truth • GitHub Hub</div>
+    <h1 class="m3-title">Noul Nostru Hub GitHub (tak / robot-factory-evolution)</h1>
+  </div>
+  <div class="m3-grid">
+    <div class="m3-cards">
+      <div class="m3-card"><div class="m3-num n1">1</div><div class="m3-text">Începând cu lecția de astăzi, toate resursele cursului nostru sunt centralizate în repository-ul oficial GitHub numit „tak”, în directorul robot-factory-evolution.</div></div>
+      <div class="m3-card"><div class="m3-num n2">2</div><div class="m3-text">Acolo vei găsi organizat pe lecții fiecare program Arduino, interfețele web de control, fișierele 3D STEP, materialele de design și prezentările cursului.</div></div>
+      <div class="m3-card"><div class="m3-num n3">3</div><div class="m3-text">În loc să copiem cod fragmentat de pe tablă sau să ne bazăm pe stick-uri USB, vei descărca direct versiunea curată și verificată a fiecărui proiect din GitHub.</div></div>
+      <div class="m3-card"><div class="m3-num n4">4</div><div class="m3-text">Aceasta este exact metoda de lucru din echipele reale de robotică: un singur loc oficial (Single Source of Truth) de unde toată lumea ia cele mai noi fișiere.</div></div>
+    </div>
+    <div class="m3-visual" style="background:#E8F8EE;">
+      <svg viewBox="0 0 660 660" width="100%" height="100%">
+        <!-- Repo header card -->
+        <rect x="28" y="28" width="604" height="122" rx="26" fill="#FFFFFF"/>
+        <text x="64" y="82" font-family="JetBrains Mono" font-size="26" font-weight="700" fill="#1A73E8">github.com/the-keybord/tak</text>
+        <rect x="64" y="100" width="320" height="32" rx="16" fill="#C4EED0"/>
+        <text x="224" y="121" text-anchor="middle" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#072711">folder: /robot-factory-evolution</text>
+
+        <!-- Tree structure -->
+        <rect x="28" y="176" width="604" height="320" rx="28" fill="#FFFFFF"/>
+        <text x="64" y="228" font-family="JetBrains Mono" font-size="22" font-weight="700" fill="#1A1C1E">📁 robot-factory-evolution/</text>
+        <text x="104" y="282" font-family="JetBrains Mono" font-size="20" font-weight="700" fill="#188038">├── 📁 lesson-15/</text>
+        <text x="164" y="324" font-family="JetBrains Mono" font-size="18" font-weight="600" fill="#44474E">├── FPV_Cam/FPV_Cam.ino</text>
+        <text x="164" y="362" font-family="JetBrains Mono" font-size="18" font-weight="600" fill="#44474E">├── RBFesp/RBFesp.ino</text>
+        <text x="164" y="400" font-family="JetBrains Mono" font-size="18" font-weight="600" fill="#44474E">└── fpv-controller/START_FPV.bat</text>
+        <text x="104" y="448" font-family="JetBrains Mono" font-size="20" font-weight="700" fill="#1A73E8">└── 📁 cad-step-files &amp; slides/</text>
+
+        <!-- Download action banner -->
+        <rect x="28" y="522" width="604" height="108" rx="26" fill="#188038"/>
+        <text x="330" y="568" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="24" font-weight="800" fill="#FFFFFF">Cum descarci în 5 secunde?</text>
+        <text x="330" y="604" text-anchor="middle" font-family="JetBrains Mono" font-size="19" font-weight="700" fill="#C4EED0">Click [ Code ]  →  Download ZIP  →  Extract All</text>
+      </svg>
+    </div>
+  </div>
+  <div class="m3-footer">
+    <div>Robot Factory: Evolution • Lecția 15 [RBF2.15]</div>
+    <div class="m3-page-pill">2 / 3</div>
+  </div>
+</section>
+
+<!-- SLIDE 3: FPV Dual-Radio Architecture -->
+<section class="slide">
+  <div class="m3-header">
+    <div class="m3-chip blue">FPV • Dual-Radio (BLE + Wi-Fi SoftAP)</div>
+    <h1 class="m3-title">Sistemul FPV – Cum Combinăm BLE și Wi-Fi pe Robot?</h1>
+  </div>
+  <div class="m3-grid">
+    <div class="m3-cards">
+      <div class="m3-card"><div class="m3-num n1">1</div><div class="m3-text">FPV (First-Person View) înseamnă să pilotezi robotul privind live prin camera lui video, ca și cum ai sta direct în cabina de comandă.</div></div>
+      <div class="m3-card"><div class="m3-num n2">2</div><div class="m3-text">Pentru că Bluetooth Low Energy (BLE) este ultra-rapid la comenzi WASD dar prea lent pentru video, iar Wi-Fi are lățime de bandă mare pentru video live, combinăm ambele protocoale radio în paralel.</div></div>
+      <div class="m3-card"><div class="m3-num n3">3</div><div class="m3-text">Robotul RF 2.0 folosește două plăci independente: placa ESP32 principală primește comenzile WASD prin BLE, iar modulul ESP32-CAM creează propriul hotspot Wi-Fi (SoftAP) și transmite fluxul video live.</div></div>
+      <div class="m3-card"><div class="m3-num n4">4</div><div class="m3-text">Laptopul tău se conectează simultan la ambele dispozitive — prin Wi-Fi la camera ESP32-CAM și prin Bluetooth la robot — reunind imaginea video și tastele WASD într-un singur cockpit offline.</div></div>
+    </div>
+    <div class="m3-visual" style="background:#EFF5FF;">
+      <svg viewBox="0 0 660 660" width="100%" height="100%">
+        <!-- Comparison cards -->
+        <rect x="28" y="24" width="290" height="230" rx="26" fill="#FFFFFF"/>
+        <rect x="52" y="46" width="120" height="34" rx="17" fill="#EADDFF"/>
+        <text x="112" y="69" text-anchor="middle" font-family="JetBrains Mono" font-size="16" font-weight="700" fill="#21005D">BLE 4.2+</text>
+        <text x="52" y="118" font-family="Plus Jakarta Sans" font-size="24" font-weight="800" fill="#1A1C1E">Control WASD</text>
+        <text x="52" y="156" font-family="Roboto" font-size="18" fill="#44474E">• Latență ultra-mică</text>
+        <text x="52" y="188" font-family="Roboto" font-size="18" fill="#44474E">• Consum redus</text>
+        <text x="52" y="220" font-family="Roboto" font-size="18" fill="#D93025">✗ Prea lent pt. video</text>
+
+        <rect x="342" y="24" width="290" height="230" rx="26" fill="#FFFFFF"/>
+        <rect x="366" y="46" width="146" height="34" rx="17" fill="#C4EED0"/>
+        <text x="439" y="69" text-anchor="middle" font-family="JetBrains Mono" font-size="16" font-weight="700" fill="#072711">Wi-Fi SoftAP</text>
+        <text x="366" y="118" font-family="Plus Jakarta Sans" font-size="24" font-weight="800" fill="#1A1C1E">Video Live FPV</text>
+        <text x="366" y="156" font-family="Roboto" font-size="18" fill="#44474E">• Lățime bandă mare</text>
+        <text x="366" y="188" font-family="Roboto" font-size="18" fill="#44474E">• Fără router extern</text>
+        <text x="366" y="220" font-family="Roboto" font-size="18" fill="#188038">✓ Flux MJPEG fluent</text>
+
+        <!-- 16-robot classroom RF strip -->
+        <rect x="28" y="282" width="604" height="176" rx="26" fill="#FFFFFF"/>
+        <text x="56" y="328" font-family="Plus Jakarta Sans" font-size="22" font-weight="800" fill="#041E49">Secretul pentru 16 Roboți în Aceeași Sală:</text>
+        <rect x="56" y="352" width="126" height="78" rx="18" fill="#D3E3FD"/>
+        <text x="119" y="384" text-anchor="middle" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#041E49">CH 1</text>
+        <text x="119" y="410" text-anchor="middle" font-family="Roboto" font-size="14" fill="#041E49">ID 1, 5, 9, 13</text>
+
+        <rect x="196" y="352" width="126" height="78" rx="18" fill="#C4EED0"/>
+        <text x="259" y="384" text-anchor="middle" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#072711">CH 5</text>
+        <text x="259" y="410" text-anchor="middle" font-family="Roboto" font-size="14" fill="#072711">ID 2, 6, 10, 14</text>
+
+        <rect x="336" y="352" width="126" height="78" rx="18" fill="#FEEFC3"/>
+        <text x="399" y="384" text-anchor="middle" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#2C1600">CH 9</text>
+        <text x="399" y="410" text-anchor="middle" font-family="Roboto" font-size="14" fill="#2C1600">ID 3, 7, 11, 15</text>
+
+        <rect x="476" y="352" width="126" height="78" rx="18" fill="#EADDFF"/>
+        <text x="539" y="384" text-anchor="middle" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="#21005D">CH 13</text>
+        <text x="539" y="410" text-anchor="middle" font-family="Roboto" font-size="14" fill="#21005D">ID 4, 8, 12, 16</text>
+
+        <!-- Bottom offline cockpit pill -->
+        <rect x="28" y="486" width="604" height="144" rx="26" fill="#1A73E8"/>
+        <text x="330" y="542" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="25" font-weight="800" fill="#FFFFFF">Un Singur Cockpit Offline (START_FPV.bat)</text>
+        <text x="330" y="582" text-anchor="middle" font-family="JetBrains Mono" font-size="18" font-weight="700" fill="#D3E3FD">Wi-Fi: FPV_XX (192.168.4.1)  +  BLE: RBFesp</text>
+        <text x="330" y="612" text-anchor="middle" font-family="Roboto" font-size="16" fill="#E8F0FE">Rulează pe http://localhost:8080 fără internet!</text>
+      </svg>
+    </div>
+  </div>
+  <div class="m3-footer">
+    <div>Robot Factory: Evolution • Lecția 15 [RBF2.15]</div>
+    <div class="m3-page-pill">3 / 3</div>
+  </div>
+</section>
+
+</div>
+<div id="nav-hint" onclick="toggleFS()">← / → Navigare • F = Fullscreen</div>
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+let cur = 0;
+function show(i) { cur = (i + slides.length) % slides.length; slides.forEach((s, idx) => s.classList.toggle('active', idx === cur)); }
+function fit() { document.getElementById('stage').style.transform = `scale(${Math.min(window.innerWidth/1920, window.innerHeight/1080)})`; }
+function toggleFS() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+window.addEventListener('resize', fit);
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') show(cur + 1);
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(cur - 1);
+  else if (e.key === 'f' || e.key === 'F') toggleFS();
+});
+show(0); fit();
+</script>
+</body>
+</html>
