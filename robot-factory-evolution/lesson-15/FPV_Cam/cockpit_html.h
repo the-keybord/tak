@@ -159,9 +159,45 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
       align-items: stretch;
     }
 
-    @media (max-width: 680px) {
-      body { height: auto; overflow: auto; }
-      .cockpit { grid-template-columns: 1fr; }
+    @media (max-width: 760px) {
+      body {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+        padding: 0.45rem 0.55rem 248px 0.55rem;
+        gap: 0.45rem;
+      }
+      .topbar { padding: 0.5rem 0.7rem; gap: 0.45rem; border-radius: 12px; }
+      .brand h1 { font-size: 0.95rem; }
+      .brand span { display: none; }
+      .cockpit { grid-template-columns: 1fr; gap: 0.5rem; flex: none; }
+      .fpv-panel { padding: 0.55rem; gap: 0.45rem; border-radius: 14px; }
+      .fpv-viewport { min-height: 200px; max-height: 36vh; }
+      .monitor-panel { height: 74px !important; max-height: 74px !important; flex: none !important; }
+      .monitor-screen { height: 46px !important; max-height: 46px !important; font-size: 0.72rem; }
+      .keypad-container {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        border-radius: 18px 18px 0 0;
+        padding: 0.55rem 0.65rem calc(0.55rem + env(safe-area-inset-bottom));
+        background: rgba(11, 15, 25, 0.96);
+        border-top: 1px solid var(--surface-border);
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.55);
+      }
+      .grid-4x4 { gap: 0.4rem; max-width: 420px; margin: 0 auto; }
+      .key-btn {
+        aspect-ratio: auto;
+        height: 46px;
+        font-size: 1rem;
+        border-radius: 10px;
+        box-shadow: 0 3px 0 var(--key-shadow);
+      }
     }
 
     /* FPV Video Panel */
@@ -256,16 +292,18 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
       border: 1px solid var(--surface-border);
       border-radius: 14px;
       overflow: hidden;
-      flex: 1;
+      flex: 0 0 116px;
+      height: 116px;
+      max-height: 116px;
       display: flex;
       flex-direction: column;
-      min-height: 90px;
     }
     .monitor-header {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 0.4rem 0.75rem;
+      padding: 0.35rem 0.75rem;
       background: rgba(19, 27, 46, 0.85);
       border-bottom: 1px solid var(--surface-border);
+      flex: 0 0 auto;
     }
     .monitor-label {
       font-size: 0.72rem; font-weight: 700;
@@ -278,11 +316,11 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
       padding: 0.15rem 0.5rem; font-size: 0.7rem; cursor: pointer;
     }
     .monitor-screen {
-      flex: 1;
-      min-height: 60px;
-      padding: 0.55rem 0.75rem;
+      flex: 1 1 0;
+      min-height: 0;
+      padding: 0.45rem 0.75rem;
       font-family: Consolas, monospace;
-      font-size: 0.78rem; line-height: 1.4;
+      font-size: 0.76rem; line-height: 1.38;
       color: #67e8f9;
       overflow-y: auto;
       white-space: pre-wrap; word-break: break-word;
