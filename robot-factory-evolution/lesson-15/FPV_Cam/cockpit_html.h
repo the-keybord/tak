@@ -354,13 +354,22 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
       touch-action: none;
     }
     .key-btn[data-key="W"], .key-btn[data-key="A"],
-    .key-btn[data-key="S"], .key-btn[data-key="D"] {
+    .key-btn[data-key="D"], .key-btn[data-key="X"] {
       border-color: rgba(0, 240, 255, 0.48);
       color: #ffffff;
     }
-    .key-btn[data-key="Q"], .key-btn[data-key="E"] {
+    .key-btn[data-key="Q"], .key-btn[data-key="E"],
+    .key-btn[data-key="Z"], .key-btn[data-key="C"] {
       border-color: rgba(16, 185, 129, 0.48);
       color: #a7f3d0;
+    }
+    .key-btn[data-key="S"] {
+      border-color: rgba(239, 68, 68, 0.65);
+      color: #fca5a5;
+    }
+    .key-btn[data-key="2"] {
+      border-color: rgba(245, 158, 11, 0.6);
+      color: #fde68a;
     }
     .key-btn.active, .key-btn:active {
       transform: translateY(4px);
@@ -791,18 +800,38 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
       ongoingTouches.clear();
     }
 
-    async function sendKeyCommand(action, keyChar) {
-      if (!rxCharacteristic || !isConnected) return;
-      try {
-        const data = new TextEncoder().encode(action + keyChar);
-        if (rxCharacteristic.properties.writeWithoutResponse) {
-          await rxCharacteristic.writeValueWithoutResponse(data);
-        } else {
-          await rxCharacteristic.writeValue(data);
+    // Serialized BLE write queue — guarantees NO release/stop packet is ever dropped!
+    const bleWriteQueue = [];
+    let bleWriting = false;
+
+    async function flushBleQueue() {
+      if (bleWriting || !rxCharacteristic || !isConnected) return;
+      bleWriting = true;
+      while (bleWriteQueue.length > 0 && rxCharacteristic && isConnected) {
+        const payload = bleWriteQueue.shift();
+        try {
+          const data = new TextEncoder().encode(payload);
+          if (rxCharacteristic.properties.writeWithoutResponse) {
+            await rxCharacteristic.writeValueWithoutResponse(data);
+          } else {
+            await rxCharacteristic.writeValue(data);
+          }
+        } catch (err) {
+          console.error('BLE send error:', err);
         }
-      } catch (err) {
-        console.error('BLE send error:', err);
       }
+      bleWriting = false;
+    }
+
+    function sendRawCommand(cmd) {
+      if (!rxCharacteristic || !isConnected) return;
+      if (bleWriteQueue.length > 16) bleWriteQueue.shift();
+      bleWriteQueue.push(cmd);
+      flushBleQueue();
+    }
+
+    function sendKeyCommand(action, keyChar) {
+      sendRawCommand(action + keyChar);
     }
 
     function pressKey(keyChar, btn) {
@@ -819,8 +848,21 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
       sendKeyCommand('-', keyChar);
     }
 
-    const DRIVE_KEYS = new Set(['Q', 'W', 'E', 'A', 'S', 'D']);
-    let mouseHeldDrive = null; // tracks { keyChar, button } while mouse is dragged across QWEASD
+    const DRIVE_KEYS = new Set(['Q', 'W', 'E', 'A', 'S', 'D', 'Z', 'X', 'C']);
+    let mouseHeldDrive = null;
+
+    function hasAnyDriveKeyHeld() {
+      for (const k of activeKeys) {
+        if (DRIVE_KEYS.has(k)) return true;
+      }
+      return false;
+    }
+
+    function syncAllReleasedIfIdle() {
+      if (!hasAnyDriveKeyHeld()) {
+        sendRawCommand('!');
+      }
+    }
 
     function isKeyHeldByAnotherTouch(keyChar, ignoreTouchId) {
       for (const [id, td] of ongoingTouches.entries()) {
@@ -852,14 +894,19 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
         if (mouseHeldDrive) {
           releaseKey(mouseHeldDrive.keyChar, mouseHeldDrive.button);
           mouseHeldDrive = null;
+          syncAllReleasedIfIdle();
         } else {
           releaseKey(keyChar, button);
+          if (DRIVE_KEYS.has(keyChar)) syncAllReleasedIfIdle();
         }
       });
 
       button.addEventListener('mouseleave', (e) => {
         if (mouseHeldDrive && e.buttons === 1 && DRIVE_KEYS.has(keyChar)) return;
-        if (activeKeys.has(keyChar)) releaseKey(keyChar, button);
+        if (activeKeys.has(keyChar)) {
+          releaseKey(keyChar, button);
+          if (DRIVE_KEYS.has(keyChar)) syncAllReleasedIfIdle();
+        }
       });
 
       button.addEventListener('touchstart', (e) => {
@@ -871,15 +918,15 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
       }, { passive: false });
     });
 
-    // Global mouseup safety if cursor released outside keypad
     window.addEventListener('mouseup', () => {
       if (mouseHeldDrive) {
         releaseKey(mouseHeldDrive.keyChar, mouseHeldDrive.button);
         mouseHeldDrive = null;
+        syncAllReleasedIfIdle();
       }
     });
 
-    // Seamless slide-to-steer across Q W E A S D without lifting finger!
+    // Seamless slide-to-steer across 3x3 joystick (Q W E / A S D / Z X C)
     keypadGrid.addEventListener('touchmove', (e) => {
       e.preventDefault();
       for (const t of e.changedTouches) {
@@ -888,7 +935,7 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
 
         const el = document.elementFromPoint(t.clientX, t.clientY);
         const targetBtn = el ? el.closest('.key-btn') : null;
-        if (!targetBtn) continue; // stay smooth over small gaps between keys
+        if (!targetBtn) continue;
 
         const newKey = targetBtn.getAttribute('data-key');
         if (DRIVE_KEYS.has(newKey) && newKey !== td.keyChar) {
@@ -914,6 +961,7 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
           }
         }
       }
+      if (ongoingTouches.size === 0) syncAllReleasedIfIdle();
     }
     keypadGrid.addEventListener('touchend', handleTouchEnd, { passive: false });
     keypadGrid.addEventListener('touchcancel', handleTouchEnd, { passive: false });
@@ -931,7 +979,18 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
       const upper = e.key.toUpperCase();
       if (validKeys.has(upper)) {
         releaseKey(upper, document.querySelector(`.key-btn[data-key="${upper}"]`));
+        if (DRIVE_KEYS.has(upper)) syncAllReleasedIfIdle();
       }
+    });
+    window.addEventListener('blur', () => {
+      activeKeys.forEach(k => {
+        const btn = document.querySelector(`.key-btn[data-key="${k}"]`);
+        if (btn) btn.classList.remove('active');
+      });
+      activeKeys.clear();
+      ongoingTouches.clear();
+      mouseHeldDrive = null;
+      sendRawCommand('!');
     });
 
     // ================== MOTOR DIRECTION CALIBRATION ==================

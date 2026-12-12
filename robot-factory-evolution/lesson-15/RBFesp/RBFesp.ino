@@ -40,10 +40,11 @@ const int IN3  = 14;
 const int IN4  = 27;
 const int PWMB = 26;
 
-// FPV Brownout-Safe Speed Cap (0..255) — protects ESP32-CAM from motor spikes
-#define FPV_MAX_SPEED   145
-#define FPV_TURN_SPEED  125
-#define FPV_PIVOT_SPEED 135
+// FPV Brownout-Safe Speed Cap (0..255)
+#define FPV_MAX_SPEED    180
+#define FPV_TURN_SPEED   155
+#define FPV_PIVOT_SPEED  165
+#define FPV_CRUISE_SPEED 155
 
 // Runtime motor calibration flags (toggled live from FPV Cockpit UI!)
 bool swapMotors  = false;
@@ -152,14 +153,14 @@ class MyServerCallbacks : public BLEServerCallbacks {
     isConnected = true;
     remote._setConnected(true);
     Serial.println(">>> RBFesp Connected! <<<");
-    monitor.println("Connected! FPV Safe Speed = 145/255.");
+    monitor.println("Connected! Max speed=180 | 2=Cruise | S=Stop");
     _sendRemoteRaw("UNLOCK");
   }
 
   void onDisconnect(BLEServer *pServer) {
     isConnected = false;
     remote._setConnected(false);
-    stopMotors(); // Safety failsafe: stop immediately if BLE drops
+    resetDriveState(); // Safety failsafe: stop motors & disable cruise if BLE drops
     Serial.println("<<< RBFesp Disconnected! Motors stopped. >>>");
     pServer->startAdvertising();
   }
@@ -181,17 +182,23 @@ class MyRxCallbacks : public BLECharacteristicCallbacks {
       return;
     }
 
+    // Explicit all-keys-released sync packet "!" from cockpit (prevents stuck motors!)
+    if (message.length() >= 1 && message[0] == '!') {
+      onAllDriveReleased();
+      return;
+    }
+
     if (message.length() >= 2) {
       char action = message[0];
       char key = message[1];
       bool isPressed = (action == '+');
       remote._setKeyState(key, isPressed);
 
-      if (isPressed && (key >= '1' && key <= '4')) {
-        executeProgram(key);
+      // Key '2' is reserved for Cruise Control toggle (handled in ButtonHandler.h)
+      if (key == '1' || key == '3' || key == '4') {
+        if (isPressed) executeProgram(key);
         return;
       }
-      if (!isPressed && (key >= '1' && key <= '4')) return;
 
       KeyEvent event(key, isPressed);
       onButton(event);
