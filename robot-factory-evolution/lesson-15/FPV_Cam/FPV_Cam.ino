@@ -182,11 +182,11 @@ void setup() {
     return;
   }
 
-  // Fix upside-down orientation directly on OV2640 sensor
+  // Fix upside-down orientation directly on OV2640 sensor (vflip only, no mirror)
   sensor_t * s = esp_camera_sensor_get();
   if (s) {
     s->set_vflip(s, 1);
-    s->set_hmirror(s, 1);
+    s->set_hmirror(s, 0);
   }
 
   // Spread 16 robots evenly across channels 1, 5, 9, 13
