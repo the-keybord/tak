@@ -819,11 +819,49 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
       sendKeyCommand('-', keyChar);
     }
 
+    const DRIVE_KEYS = new Set(['Q', 'W', 'E', 'A', 'S', 'D']);
+    let mouseHeldDrive = null; // tracks { keyChar, button } while mouse is dragged across QWEASD
+
+    function isKeyHeldByAnotherTouch(keyChar, ignoreTouchId) {
+      for (const [id, td] of ongoingTouches.entries()) {
+        if (id !== ignoreTouchId && td.keyChar === keyChar) return true;
+      }
+      return false;
+    }
+
     keypadButtons.forEach(button => {
       const keyChar = button.getAttribute('data-key');
-      button.addEventListener('mousedown', (e) => { e.preventDefault(); pressKey(keyChar, button); });
-      button.addEventListener('mouseup', (e) => { e.preventDefault(); releaseKey(keyChar, button); });
-      button.addEventListener('mouseleave', () => { if (activeKeys.has(keyChar)) releaseKey(keyChar, button); });
+
+      button.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        pressKey(keyChar, button);
+        if (DRIVE_KEYS.has(keyChar)) mouseHeldDrive = { keyChar, button };
+      });
+
+      button.addEventListener('mouseenter', (e) => {
+        if (e.buttons === 1 && mouseHeldDrive && DRIVE_KEYS.has(keyChar) && mouseHeldDrive.keyChar !== keyChar) {
+          const prev = mouseHeldDrive;
+          mouseHeldDrive = { keyChar, button };
+          pressKey(keyChar, button);
+          releaseKey(prev.keyChar, prev.button);
+        }
+      });
+
+      button.addEventListener('mouseup', (e) => {
+        e.preventDefault();
+        if (mouseHeldDrive) {
+          releaseKey(mouseHeldDrive.keyChar, mouseHeldDrive.button);
+          mouseHeldDrive = null;
+        } else {
+          releaseKey(keyChar, button);
+        }
+      });
+
+      button.addEventListener('mouseleave', (e) => {
+        if (mouseHeldDrive && e.buttons === 1 && DRIVE_KEYS.has(keyChar)) return;
+        if (activeKeys.has(keyChar)) releaseKey(keyChar, button);
+      });
+
       button.addEventListener('touchstart', (e) => {
         e.preventDefault();
         for (const t of e.changedTouches) {
@@ -831,21 +869,54 @@ static const char COCKPIT_HTML[] PROGMEM = R"rawliteral(
           pressKey(keyChar, button);
         }
       }, { passive: false });
-      button.addEventListener('touchend', (e) => {
-        e.preventDefault();
-        for (const t of e.changedTouches) {
-          const td = ongoingTouches.get(t.identifier);
-          if (td) { releaseKey(td.keyChar, td.button); ongoingTouches.delete(t.identifier); }
-        }
-      }, { passive: false });
-      button.addEventListener('touchcancel', (e) => {
-        e.preventDefault();
-        for (const t of e.changedTouches) {
-          const td = ongoingTouches.get(t.identifier);
-          if (td) { releaseKey(td.keyChar, td.button); ongoingTouches.delete(t.identifier); }
-        }
-      }, { passive: false });
     });
+
+    // Global mouseup safety if cursor released outside keypad
+    window.addEventListener('mouseup', () => {
+      if (mouseHeldDrive) {
+        releaseKey(mouseHeldDrive.keyChar, mouseHeldDrive.button);
+        mouseHeldDrive = null;
+      }
+    });
+
+    // Seamless slide-to-steer across Q W E A S D without lifting finger!
+    keypadGrid.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        const td = ongoingTouches.get(t.identifier);
+        if (!td || !DRIVE_KEYS.has(td.keyChar)) continue;
+
+        const el = document.elementFromPoint(t.clientX, t.clientY);
+        const targetBtn = el ? el.closest('.key-btn') : null;
+        if (!targetBtn) continue; // stay smooth over small gaps between keys
+
+        const newKey = targetBtn.getAttribute('data-key');
+        if (DRIVE_KEYS.has(newKey) && newKey !== td.keyChar) {
+          const oldKey = td.keyChar;
+          const oldBtn = td.button;
+          ongoingTouches.set(t.identifier, { keyChar: newKey, button: targetBtn });
+          pressKey(newKey, targetBtn);
+          if (!isKeyHeldByAnotherTouch(oldKey, t.identifier)) {
+            releaseKey(oldKey, oldBtn);
+          }
+        }
+      }
+    }, { passive: false });
+
+    function handleTouchEnd(e) {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        const td = ongoingTouches.get(t.identifier);
+        if (td) {
+          ongoingTouches.delete(t.identifier);
+          if (!isKeyHeldByAnotherTouch(td.keyChar, t.identifier)) {
+            releaseKey(td.keyChar, td.button);
+          }
+        }
+      }
+    }
+    keypadGrid.addEventListener('touchend', handleTouchEnd, { passive: false });
+    keypadGrid.addEventListener('touchcancel', handleTouchEnd, { passive: false });
 
     const validKeys = new Set(['1','2','3','4','Q','W','E','R','A','S','D','F','Z','X','C','V']);
     window.addEventListener('keydown', (e) => {
