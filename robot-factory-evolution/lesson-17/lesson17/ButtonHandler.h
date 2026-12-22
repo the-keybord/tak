@@ -25,8 +25,12 @@ const int SERVO_RES_BITS   = 16;    // Rezoluție 16 biți (0..65535)
 const int SERVO_MIN_US     = 500;   // Puls 0° (500 us)
 const int SERVO_MAX_US     = 2400;  // Puls 180° (2400 us)
 
-const int SERVO_POS_0      = 0;
-const int SERVO_POS_90     = 90;
+// ================= CALIBRARE UNGHIURI (EDITAȚI AICI!) =================
+//  Schimbați aceste două valori (între 0 și 180) până când brațul / cleștele
+//  robotului vostru se oprește exact în pozițiile ideale (deschis / închis)!
+const int SERVO_POS_0      = 0;   // Poziția de pornire (boot) & Buton 1 (R / P1)
+const int SERVO_POS_90     = 90;  // Poziția activată & Buton 2 (F / P2)
+// ======================================================================
 
 // Butoane fizice opționale (activ LOW la apăsare spre GND)
 const int PIN_BTN_0        = 16;

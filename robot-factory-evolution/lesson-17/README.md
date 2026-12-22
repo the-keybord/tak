@@ -23,3 +23,6 @@
 
 - [ ] **Bibliotecă necesară**: `ESP32Servo` instalată în Arduino IDE (Library Manager).
 - [ ] **Verificare rapidă**: la alimentare, brațul servomotorului se aliniază la `0°`; apasă **`F`** / **`P2`** → se rotește la `90°`; apasă **`R`** / **`P1`** → revine la `0°`.
+
+## 🔧 Provocare de Calibrare pentru Elevi
+Unghiurile implicite (`0°` și `90°`) sunt doar punctul de plecare — în funcție de cum este montat brațul pe robot, deschide **`ButtonHandler.h`** și modifică valorile **`SERVO_POS_0`** și **`SERVO_POS_90`** (între `0` și `180`) până găsești pozițiile exacte pentru mecanismul tău (fără ca servomotorul să forțeze în capăt mecanic!).
