@@ -14,7 +14,7 @@
 ## ⚡ Quick Check — Pini & Dispozitive Conectate
 | Dispozitiv / Componentă | Pin Modul | Pin ESP32 | Observații |
 | :--- | :---: | :---: | :--- |
-| **Servomotor (`SG90` / `MG90S`)** | Semnal (Portocaliu/Galben) | `GPIO 13` | `50 Hz`, pornește la `0°` la boot (`ESP32Servo`) |
+| **Servomotor (`SG90` / `MG90S`)** | Semnal (Portocaliu/Galben) | `GPIO 13` | PWM hardware `50 Hz` (`LEDC Ch 4`), pornește la `0°` la boot (fără biblioteci externe!) |
 | **Servomotor – Alimentare** | `VCC` (Roșu) / `GND` (Maro) | `5V` / `GND` | Alimentare din linia `5V` a plăcii de extensie |
 | **Buton fizic `0°` (opțional)** | Contact NO | `GPIO 16` + `GND` | `INPUT_PULLUP` (nu necesită rezistor extern) |
 | **Buton fizic `90°` (opțional)** | Contact NO | `GPIO 17` + `GND` | `INPUT_PULLUP` (nu necesită rezistor extern) |

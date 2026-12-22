@@ -16,7 +16,6 @@
 #include <BLEDevice.h>
 #include <BLEServer.h>
 #include <BLEUtils.h>
-#include <ESP32Servo.h>
 
 #include "RemoteCore.h"
 

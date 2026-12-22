@@ -1,5 +1,4 @@
 #pragma once
-#include <ESP32Servo.h>
 #include "RemoteCore.h"
 
 // ==============================================================
@@ -7,7 +6,7 @@
 // ==============================================================
 //  Mapare Pini Hardware:
 //  - Servomotor (SG90 / MG90S):
-//      Semnal (Portocaliu/Galben) -> GPIO 13
+//      Semnal (Portocaliu/Galben) -> GPIO 13 (LEDC Ch 4, 50 Hz)
 //      VCC (Roșu)                 -> 5V
 //      GND (Maro/Negru)           -> GND
 //  - Butoane fizice opționale (conectate între GPIO și GND):
@@ -18,14 +17,20 @@
 //      Motor B: BIN1=14, BIN2=27, PWMB=26
 // ==============================================================
 
-// Pin Servomotor & Unghiuri
-const int PIN_SERVO      = 13;
-const int SERVO_POS_0    = 0;
-const int SERVO_POS_90   = 90;
+// Pin Servomotor & Configurare PWM Hardware 50 Hz (Timer dedicat Ch 4)
+const int PIN_SERVO        = 13;
+const int SERVO_LEDC_CH    = 4;     // Canal 4 -> Timer 2 (fără conflict cu analogWrite!)
+const int SERVO_FREQ_HZ    = 50;    // 50 Hz (perioadă 20 000 us)
+const int SERVO_RES_BITS   = 16;    // Rezoluție 16 biți (0..65535)
+const int SERVO_MIN_US     = 500;   // Puls 0° (500 us)
+const int SERVO_MAX_US     = 2400;  // Puls 180° (2400 us)
+
+const int SERVO_POS_0      = 0;
+const int SERVO_POS_90     = 90;
 
 // Butoane fizice opționale (activ LOW la apăsare spre GND)
-const int PIN_BTN_0      = 16;
-const int PIN_BTN_90     = 17;
+const int PIN_BTN_0        = 16;
+const int PIN_BTN_90       = 17;
 
 // Pini Motoare TB6612FNG
 const int PIN_AIN1 = 32;
@@ -37,14 +42,20 @@ const int PIN_PWMB = 26;
 
 const int DEFAULT_SPEED = 200;
 
-Servo armServo;
 int currentServoAngle = SERVO_POS_0;
 unsigned long lastBtnTime = 0;
+
+void writeServoHardware(int angle) {
+  angle = constrain(angle, 0, 180);
+  uint32_t pulseUs = map(angle, 0, 180, SERVO_MIN_US, SERVO_MAX_US);
+  uint32_t duty = (pulseUs * 65535UL) / 20000UL;
+  ledcWrite(PIN_SERVO, duty);
+}
 
 void setServoAngle(int angle) {
   angle = constrain(angle, 0, 180);
   currentServoAngle = angle;
-  armServo.write(angle);
+  writeServoHardware(angle);
   monitor.print("Servo -> ");
   monitor.print(angle);
   monitor.println(" grade");
@@ -126,14 +137,13 @@ void userSetup() {
   pinMode(PIN_BTN_0,  INPUT_PULLUP);
   pinMode(PIN_BTN_90, INPUT_PULLUP);
 
-  // 3. Inițializare Servomotor pe GPIO 13 -> poziție 0° la boot!
-  ESP32PWM::allocateTimer(0);
-  armServo.setPeriodHertz(50);
-  armServo.attach(PIN_SERVO, 500, 2400);
-  armServo.write(SERVO_POS_0);
+  // 3. Inițializare Servomotor pe GPIO 13 (LEDC Ch 4, 50 Hz) -> poziție 0° la boot!
+  bool ok = ledcAttachChannel(PIN_SERVO, SERVO_FREQ_HZ, SERVO_RES_BITS, SERVO_LEDC_CH);
   currentServoAngle = SERVO_POS_0;
+  writeServoHardware(SERVO_POS_0);
 
-  Serial.println("Lectia 17: Servo pe GPIO 13 initializat la 0 grade (boot)!");
+  Serial.print("Lectia 17: Servo pe GPIO 13 (50Hz Ch4) = ");
+  Serial.println(ok ? "OK! Pozitie boot: 0 grade" : "EROARE LEDC!");
 }
 
 // ==============================================================
