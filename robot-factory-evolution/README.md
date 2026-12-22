@@ -30,6 +30,7 @@ Fiecare folder de lecție conține un sketch Arduino complet și o arhivă **`le
 | **13** | Senzori IR Evitare Bordură Sumo ("Don't Fall Mode") | [`lesson13`](lesson-13/) | [ZIP](https://raw.githubusercontent.com/the-keybord/tak/main/robot-factory-evolution/lesson-13/lesson-13-kit.zip) |
 | **14** | Senzor Digital IR (`GPIO 4`) & Control Autonom | [`lesson14`](lesson-14/) | [ZIP](https://raw.githubusercontent.com/the-keybord/tak/main/robot-factory-evolution/lesson-14/lesson-14-kit.zip) |
 | **15** | Sistem FPV Dual-Radio (`ESP32-CAM` + `RBFesp`) | [`FPV_Cam` + `RBFesp`](lesson-15/) | [ZIP](https://raw.githubusercontent.com/the-keybord/tak/main/robot-factory-evolution/lesson-15/lesson-15-kit.zip) |
+| **17** | Control Servomotor pe 2 Butoane (`0°` / `90°`, Boot `0°`) | [`lesson17`](lesson-17/) | [ZIP](https://raw.githubusercontent.com/the-keybord/tak/main/robot-factory-evolution/lesson-17/lesson-17-kit.zip) |
 
 ---
 

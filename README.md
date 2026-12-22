@@ -13,4 +13,5 @@ Acest repository este hub-ul oficial de unde elevii descarcă programele Arduino
   - **[lesson-01/](robot-factory-evolution/lesson-01/) → [lesson-06/](robot-factory-evolution/lesson-06/)** — Fundamente Hardware & Diagnostic ESP32 (`Health Check`, `Battery Monitor`, `GPIO/PWM`, `Harness Tester`, `HC-SR04`, `TB6612FNG + IR`)
   - **[lesson-07/](robot-factory-evolution/lesson-07/) → [lesson-14/](robot-factory-evolution/lesson-14/)** — Evoluția `RBFesp` BLE (`Starter`, `Sensors BLE`, `Pian Wireless`, `TB6612FNG Drive`, `Racing & Sumo`, `BLE Password`, `Sumo IR Border`, `Digital IR Control`)
   - **[lesson-15/](robot-factory-evolution/lesson-15/)** — Sistemul FPV Dual-Radio (`FPV_Cam.ino` + `RBFesp` + prezentare)
+  - **[lesson-17/](robot-factory-evolution/lesson-17/)** — Control Servomotor pe 2 Butoane (`0°` / `90°`, pornire la `0°` pe `GPIO 13`)
   - **[web-controller/](robot-factory-evolution/web-controller/)** — Telecomanda Web Bluetooth (`index.html`) pentru Lecțiile 07 – 14
