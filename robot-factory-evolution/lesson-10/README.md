@@ -10,6 +10,12 @@
   - **`P1`**: test diagnostic pe banc (înainte, înapoi, stânga, dreapta).
   - **`P2`**: traseu autonom în formă de pătrat (*Square Maneuver*).
 
-## Mapare Pini Hardware (`TB6612FNG`)
-- **Motor A (Stânga)**: `AIN1 = 32` | `AIN2 = 33` | `PWMA = 25`
-- **Motor B (Dreapta)**: `BIN1 = 14` | `BIN2 = 27` | `PWMB = 26`
+## ⚡ Quick Check — Pini & Dispozitive Conectate
+| Dispozitiv / Componentă | Pin Modul | Pin ESP32 | Observații |
+| :--- | :---: | :---: | :--- |
+| **Driver `TB6612FNG` – Motor A (Stânga)** | `AIN1` / `AIN2` / `PWMA` | `GPIO 32` / `33` / `25` | `AO1`, `AO2` → Motor TT Stânga |
+| **Driver `TB6612FNG` – Motor B (Dreapta)** | `BIN1` / `BIN2` / `PWMB` | `GPIO 14` / `27` / `26` | `BO1`, `BO2` → Motor TT Dreapta |
+| **Driver `TB6612FNG` – Alimentare** | `VM` / `VCC` / `STBY` / `GND` | `7.4V 2S` / `3.3V` / `3.3V` / `GND` | Comutator ON/OFF pe linia `+` a bateriei |
+| **Telecomandă Web BLE** | Wireless | BLE | `web-controller/index.html` (`W A S D`, `Q/E`, `P1`, `P2`) |
+
+- [ ] **Verificare rapidă**: bateria 2S Li-Ion încărcată (`> 7.4V`), switch ON, apasă `W` → ambele roți trag înainte sincron; apasă `P1` pe banc.
