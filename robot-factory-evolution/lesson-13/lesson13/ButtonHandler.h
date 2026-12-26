@@ -2,7 +2,7 @@
 #include "RemoteCore.h"
 
 // ==============================================================
-//  RBFesp - Lectia 13: Senzori IR Analogici Bordură Sumo & TB6612FNG
+//  RBFesp - Lectia 13: Senzori IR Digitali Bordură Sumo & TB6612FNG
 // ==============================================================
 //  Mapare Pini Hardware:
 //  - Motor A (Stânga):
@@ -13,9 +13,9 @@
 //      BIN1 -> GPIO 14  (Direcție 1)
 //      BIN2 -> GPIO 27  (Direcție 2)
 //      PWMB -> GPIO 26  (PWM Viteză 0-255 prin analogWrite)
-//  - Senzori Linie IR Analogici (ADC1 - Compatibili cu Bluetooth):
-//      Senzor Stânga  -> GPIO 34 (ADC1_CH6)
-//      Senzor Dreapta -> GPIO 35 (ADC1_CH7)
+//  - Senzori Linie IR Digitali (Pini frontali DO / OUT):
+//      Senzor Stânga  -> GPIO 18
+//      Senzor Dreapta -> GPIO 19
 // ==============================================================
 
 // Pini Motor Stânga (Motor A)
@@ -28,18 +28,18 @@ const int PIN_BIN1 = 14;
 const int PIN_BIN2 = 27;
 const int PIN_PWMB = 26;
 
-// Pini Senzori IR Analogici (Intrare ADC1)
-const int PIN_LINE_LEFT  = 34; // GPIO 34
-const int PIN_LINE_RIGHT = 35; // GPIO 35
+// Pini Senzori IR Digitali (Intrare digitală DO / OUT)
+const int PIN_LINE_LEFT  = 18; // GPIO 18 (față-stânga)
+const int PIN_LINE_RIGHT = 19; // GPIO 19 (față-dreapta)
 
 // Viteză implicită de deplasare manuală (0 - 255)
 const int DEFAULT_SPEED = 220;
 
-// Praguri de detecție bordură albă (0 - 4095).
+// Nivel digital pentru detecția bordurii (HIGH = 1 sau LOW = 0).
 // Se calibrează automat la pornirea programului P1 pe ringul de Sumo
-// sau se pot seta manual:
-int thresholdLeft  = 1800;
-int thresholdRight = 1800;
+// sau se poate seta manual (majoritatea modulelor IR digitale scot HIGH pe negru):
+int borderStateLeft  = HIGH;
+int borderStateRight = HIGH;
 
 // Oprește imediat ambele motoare
 void stopMotors() {
@@ -112,13 +112,13 @@ void pivotRight(int speed = DEFAULT_SPEED) {
   setMotors(speed, 0); // Pivotare în jurul roții drepte
 }
 
-// Funcții ajutătoare pentru citirea analogică a bordurii
+// Funcții ajutătoare pentru citirea digitală a bordurii
 bool isLeftBorderDetected() {
-  return analogRead(PIN_LINE_LEFT) < thresholdLeft;
+  return digitalRead(PIN_LINE_LEFT) == borderStateLeft;
 }
 
 bool isRightBorderDetected() {
-  return analogRead(PIN_LINE_RIGHT) < thresholdRight;
+  return digitalRead(PIN_LINE_RIGHT) == borderStateRight;
 }
 
 bool isBorderDetected() {
@@ -137,16 +137,13 @@ void userSetup() {
   pinMode(PIN_PWMA, OUTPUT); // 25
   pinMode(PIN_PWMB, OUTPUT); // 26
 
-  // Configurare pini senzori linie IR analogici (GPIO 34 & 35 sunt pini GPI)
-  pinMode(PIN_LINE_LEFT, INPUT);  // 34
-  pinMode(PIN_LINE_RIGHT, INPUT); // 35
-
-  // Rezoluție standard ADC 12 biți (0 - 4095)
-  analogReadResolution(12);
+  // Configurare pini senzori linie IR digitali (GPIO 18 & 19)
+  pinMode(PIN_LINE_LEFT, INPUT);  // 18
+  pinMode(PIN_LINE_RIGHT, INPUT); // 19
 
   stopMotors();
 
-  monitor.println("Lectia 13: TB6612FNG si Senzori IR Analogici (Pini 34, 35) Initializati!");
+  monitor.println("Lectia 13: TB6612FNG si Senzori IR Digitali (Pini 18, 19) Initializati!");
   monitor.println("Apasati P1 pentru 'Nu cadea de pe masa' sau P2 pentru calibrare!");
 }
 

@@ -10,7 +10,7 @@ extern volatile bool stopProgramRequested;
 //  Funcționalitate:
 //  - Robotul merge înainte cât timp suprafața este ALBĂ.
 //  - În primele 3 secunde, așezați robotul pe suprafața ALBĂ.
-//    Robotul măsoară valoarea de ALB (0 sau 4000).
+//    Robotul citește starea digitală de ALB (0 LOW sau 1 HIGH).
 //  - Când oricare senzor detectează BORDURA NEAGRĂ (sau marginea mesei):
 //      1. Se oprește instant.
 //      2. Dă cu spatele (moveBackward) pentru a reveni pe alb.
@@ -23,50 +23,54 @@ void p1() {
   monitor.println("========================================");
   monitor.println(">>> P1: MERS PE ALB - EVITARE NEGRU <<<");
   monitor.println("Suprafata: ALBA | Bordura: NEAGRA");
-  monitor.println("Senzori IR: GPIO 34 (Stg) & GPIO 35 (Dr)");
+  monitor.println("Senzori IR Digitali: GPIO 18 (Stg) & GPIO 19 (Dr)");
   monitor.println("========================================");
   monitor.println("Asezati robotul pe suprafata ALBA!");
-  monitor.println("Calibrare automata nivel ALB...");
+  monitor.println("Calibrare automata nivel ALB (digital)...");
 
-  long sumL = 0;
-  long sumR = 0;
+  int highCountL = 0;
+  int highCountR = 0;
   const int SAMPLES = 3;
 
   for (int i = SAMPLES; i > 0; i--) {
-    int l = analogRead(PIN_LINE_LEFT);
-    int r = analogRead(PIN_LINE_RIGHT);
-    sumL += l;
-    sumR += r;
+    if (stopProgramRequested) {
+      stopMotors();
+      monitor.println("⏹️ P1 Oprit in timpul calibrarii!");
+      return;
+    }
+
+    int l = digitalRead(PIN_LINE_LEFT);
+    int r = digitalRead(PIN_LINE_RIGHT);
+    if (l == HIGH) highCountL++;
+    if (r == HIGH) highCountR++;
 
     monitor.print("Start in ");
     monitor.print(String(i));
-    monitor.print("s | Citire pe ALB: Stg(34)=");
-    monitor.print(l > 2000 ? "4000" : "0");
-    monitor.print(" | Dr(35)=");
-    monitor.println(r > 2000 ? "4000" : "0");
+    monitor.print("s | Citire pe ALB: Stg(18)=");
+    monitor.print(l == HIGH ? "1 (HIGH)" : "0 (LOW)");
+    monitor.print(" | Dr(19)=");
+    monitor.println(r == HIGH ? "1 (HIGH)" : "0 (LOW)");
     delay(1000);
   }
 
-  // Valoarea medie de pe ALB (pe care este așezat robotul acum)
-  int whiteAvgL = sumL / SAMPLES;
-  int whiteAvgR = sumR / SAMPLES;
+  // Starea digitală de pe ALB (vot majoritar din 3 citiri)
+  int whiteStateL = (highCountL >= 2) ? HIGH : LOW;
+  int whiteStateR = (highCountR >= 2) ? HIGH : LOW;
 
-  // Bordura NEAGRĂ este opusul nivelului de pe alb:
-  // Dacă pe alb a citit ~4000 (> 2000), bordura neagră va fi ~0 (< 2000)
-  // Dacă pe alb a citit ~0 (< 2000), bordura neagră va fi ~4000 (> 2000)
-  bool blackIsLowL = (whiteAvgL > 2000);
-  bool blackIsLowR = (whiteAvgR > 2000);
+  // Bordura NEAGRĂ este starea digitală opusă față de ALB
+  borderStateLeft  = (whiteStateL == HIGH) ? LOW : HIGH;
+  borderStateRight = (whiteStateR == HIGH) ? LOW : HIGH;
 
   monitor.println("----------------------------------------");
   monitor.print("Baza ALBA confirmata: Stg=");
-  monitor.print(whiteAvgL > 2000 ? "4000" : "0");
+  monitor.print(whiteStateL == HIGH ? "1 (HIGH)" : "0 (LOW)");
   monitor.print(" | Dr=");
-  monitor.println(whiteAvgR > 2000 ? "4000" : "0");
+  monitor.println(whiteStateR == HIGH ? "1 (HIGH)" : "0 (LOW)");
 
   monitor.print("Tinta BORDURA NEAGRA: Stg=");
-  monitor.print(blackIsLowL ? "0 (LOW)" : "4000 (HIGH)");
+  monitor.print(borderStateLeft == HIGH ? "1 (HIGH)" : "0 (LOW)");
   monitor.print(" | Dr=");
-  monitor.println(blackIsLowR ? "0 (LOW)" : "4000 (HIGH)");
+  monitor.println(borderStateRight == HIGH ? "1 (HIGH)" : "0 (LOW)");
   monitor.println("----------------------------------------");
 
   monitor.println("🚀 START: Robotul inainteaza pe ALB!");
@@ -81,12 +85,9 @@ void p1() {
   unsigned long lastLogTime = 0;
 
   while (!stopProgramRequested) {
-    int curL = analogRead(PIN_LINE_LEFT);
-    int curR = analogRead(PIN_LINE_RIGHT);
-
-    // Detecție bordură NEAGRĂ (când valoarea nu mai este alb):
-    bool leftBlackBorder  = blackIsLowL ? (curL < 2000) : (curL > 2000);
-    bool rightBlackBorder = blackIsLowR ? (curR < 2000) : (curR > 2000);
+    // Detecție digitală bordură NEAGRĂ (starea opusă față de ALB):
+    bool leftBlackBorder  = isLeftBorderDetected();
+    bool rightBlackBorder = isRightBorderDetected();
 
     // CAZUL 1: AMBII SENZORI AU ATINS BORDURA NEAGRĂ (Impact Frontal)
     if (leftBlackBorder && rightBlackBorder) {

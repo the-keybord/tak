@@ -2,7 +2,7 @@
  *  ==============================================================
  *   RBFesp - ESP32 Remote Controller Core (Lecția 13)
  *   Senzori IR: Evitare Bordură Ring Sumo ("Don't Fall Mode")
- *   Driver Motoare: TB6612FNG | Senzori IR Analogici: GPIO 34 & 35
+ *   Driver Motoare: TB6612FNG | Senzori IR Digitali: GPIO 18 & 19
  *  ==============================================================
  *   NOTE FOR STUDENTS:
  *   Setați-vă parola secretă mai jos la linia ROBOT_PASSWORD!

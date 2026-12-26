@@ -4,16 +4,17 @@
 extern volatile bool stopProgramRequested;
 
 // ==============================================================
-//  PROGRAM 2 (p2) - Test Diagnostic Senzori (Pini 34, 35)
+//  PROGRAM 2 (p2) - Test Diagnostic Senzori Digitali (Pini 18, 19)
 // ==============================================================
-//  Afișează valorile (0 sau 4000) în timp real la fiecare 250ms pe ecran.
+//  Afișează starea digitală (0 LOW sau 1 HIGH) la fiecare 250ms pe ecran.
 //  Observați ce valoare apare pe NEGRU și ce valoare apare pe ALB!
+//  Reglați potențiometrul de pe senzor dacă LED-ul nu comută clar.
 // ==============================================================
 
 void p2() {
   monitor.println("========================================");
   monitor.println(">>> P2: TEST DIAGNOSTIC SENZORI IR <<<");
-  monitor.println("Pini: GPIO 34 (Stanga) & GPIO 35 (Dreapta)");
+  monitor.println("Pini Digitali: GPIO 18 (Stanga) & GPIO 19 (Dreapta)");
   monitor.println("Miscati robotul peste NEGRU si ALB!");
   monitor.println("Apasati orice tasta pentru a opri testul.");
   monitor.println("========================================");
@@ -24,13 +25,13 @@ void p2() {
 
   // Rulează timp de 45 secunde sau până la oprire
   while (!stopProgramRequested && (millis() - startTime < 45000)) {
-    int valLeft  = analogRead(PIN_LINE_LEFT);  // 34
-    int valRight = analogRead(PIN_LINE_RIGHT); // 35
+    int valLeft  = digitalRead(PIN_LINE_LEFT);  // 18
+    int valRight = digitalRead(PIN_LINE_RIGHT); // 19
 
-    String stateL = (valLeft > 2000) ? "4000 (HIGH)" : "0 (LOW)   ";
-    String stateR = (valRight > 2000) ? "4000 (HIGH)" : "0 (LOW)   ";
+    String stateL = (valLeft == HIGH)  ? "1 (HIGH)" : "0 (LOW) ";
+    String stateR = (valRight == HIGH) ? "1 (HIGH)" : "0 (LOW) ";
 
-    String msg = "Senzori -> Stanga(34): " + stateL + " | Dreapta(35): " + stateR;
+    String msg = "Senzori -> Stanga(18): " + stateL + " | Dreapta(19): " + stateR;
 
     monitor.println(msg);
     delay(250);
